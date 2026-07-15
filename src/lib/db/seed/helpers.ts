@@ -84,6 +84,8 @@ export function knowledgeNoteToMarkdown(note: {
   intermediate: string;
   advanced: string;
   diagram: string;
+  imageUrl?: string;
+  imageCaption?: string;
   interviewQuestions: string[];
   examples: string[];
   tipsAndTricks?: TipTrick[];
@@ -91,6 +93,9 @@ export function knowledgeNoteToMarkdown(note: {
 }): string {
   const interview = note.interviewQuestions.map((q) => `- ${q}`).join("\n");
   const examples = note.examples.map((e) => `- ${e}`).join("\n");
+  const figure = note.imageUrl
+    ? `\n## Reference figure\n![${note.title}](${note.imageUrl})\n${note.imageCaption ?? ""}\n`
+    : "";
 
   return `# ${note.title}
 
@@ -102,7 +107,7 @@ ${note.intermediate}
 
 ## Advanced
 ${note.advanced}
-
+${figure}
 ## Diagram
 \`\`\`
 ${note.diagram}

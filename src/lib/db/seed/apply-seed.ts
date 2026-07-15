@@ -9,10 +9,17 @@ export async function isSeedApplied(): Promise<boolean> {
   return typeof version === "number" && version >= 1;
 }
 
-/** Insert any seed records whose IDs are not already present. */
+/**
+ * Insert missing seed IDs. When SEED_VERSION advances, also refresh
+ * seed-owned curriculum text bodies (roadmap/lessons/notes/courses) so
+ * installs pick up textbook content without a full wipe.
+ */
 export async function ensureSeedCompleteness(): Promise<void> {
   const db = getDb();
   const seed = buildSeedData();
+  const applied = await settingsRepo.get<number>(SEEDED_KEY);
+  const shouldRefreshCurriculum =
+    typeof applied === "number" && applied < SEED_VERSION;
 
   const fillMissing = async <T extends { id: string }>(
     table: { toArray: () => Promise<T[]>; bulkPut: (rows: T[]) => Promise<unknown> },
@@ -23,6 +30,31 @@ export async function ensureSeedCompleteness(): Promise<void> {
     const missing = rows.filter((row) => !ids.has(row.id));
     if (missing.length > 0) {
       await table.bulkPut(missing);
+    }
+  };
+
+  /** Overwrite content fields for known seed ids while preserving user progress fields where possible. */
+  const refreshById = async <T extends { id: string }>(
+    table: {
+      toArray: () => Promise<T[]>;
+      bulkPut: (rows: T[]) => Promise<unknown>;
+    },
+    rows: T[],
+    merge: (existing: T, incoming: T) => T,
+  ) => {
+    const existing = await table.toArray();
+    const map = new Map(existing.map((row) => [row.id, row]));
+    const updates: T[] = [];
+    for (const incoming of rows) {
+      const prev = map.get(incoming.id);
+      if (!prev) {
+        updates.push(incoming);
+        continue;
+      }
+      updates.push(merge(prev, incoming));
+    }
+    if (updates.length > 0) {
+      await table.bulkPut(updates);
     }
   };
 
@@ -45,6 +77,41 @@ export async function ensureSeedCompleteness(): Promise<void> {
   await fillMissing(db.goals, seed.goals);
   await fillMissing(db.journalEntries, seed.journalEntries);
   await fillMissing(db.mentorProgress, seed.mentorProgress);
+
+  if (shouldRefreshCurriculum) {
+    await refreshById(db.roadmapNodes, seed.roadmapNodes, (existing, incoming) => ({
+      ...incoming,
+      status: existing.status,
+      createdAt: existing.createdAt,
+      deletedAt: existing.deletedAt,
+      updatedAt: new Date().toISOString(),
+    }));
+    await refreshById(db.lessons, seed.lessons, (existing, incoming) => ({
+      ...incoming,
+      completed: existing.completed,
+      createdAt: existing.createdAt,
+      deletedAt: existing.deletedAt,
+      updatedAt: new Date().toISOString(),
+    }));
+    await refreshById(db.notes, seed.notes, (existing, incoming) => ({
+      ...incoming,
+      createdAt: existing.createdAt,
+      deletedAt: existing.deletedAt,
+      updatedAt: new Date().toISOString(),
+    }));
+    await refreshById(db.courses, seed.courses, (existing, incoming) => ({
+      ...incoming,
+      createdAt: existing.createdAt,
+      deletedAt: existing.deletedAt,
+      updatedAt: new Date().toISOString(),
+    }));
+    await refreshById(db.questions, seed.questions, (existing, incoming) => ({
+      ...incoming,
+      createdAt: existing.createdAt,
+      deletedAt: existing.deletedAt,
+      updatedAt: new Date().toISOString(),
+    }));
+  }
 
   await settingsRepo.set(SEEDED_KEY, SEED_VERSION);
 }

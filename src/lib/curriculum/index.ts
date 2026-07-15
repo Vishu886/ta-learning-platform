@@ -24,3 +24,7 @@ export { journalTemplate, type JournalField, type JournalEntryValues } from "./j
 export { enrichLesson, enrichWeek, enrichNote, enrichProject } from "./enrich";
 export { buildFlashcardBank } from "./flashcard-bank";
 export { buildInterviewBank } from "./interview-expand";
+export { curriculumFigures, figuresForTopics, figureForNoteId } from "./diagrams";
+export { buildWeekChapter, weekChapterToMarkdown, buildAllWeekChapters } from "./reading-materials";
+export { buildSyllabus, getChapterByWeekId } from "./syllabus";
+export { topicPrimers, primersForTopics } from "./topic-chapters";

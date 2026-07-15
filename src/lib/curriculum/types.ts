@@ -58,6 +58,9 @@ export type KnowledgeNote = {
   intermediate: string;
   advanced: string;
   diagram: string;
+  /** Optional reference figure under /public/curriculum */
+  imageUrl?: string;
+  imageCaption?: string;
   interviewQuestions: string[];
   examples: string[];
   tags: string[];

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Search } from "lucide-react";
 import { TipsAndReferences } from "@/components/shared/tips-and-references";
@@ -10,12 +11,21 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { knowledgeNotes } from "@/lib/curriculum";
 import { getDb } from "@/lib/db";
+import { withBasePath } from "@/lib/paths";
 import { cn } from "@/lib/utils";
 
 export function NotesView() {
   const { status } = useDatabase();
+  const search = useSearchParams();
+  const noteParam = search.get("note");
   const [query, setQuery] = useState("");
-  const [activeId, setActiveId] = useState(knowledgeNotes[0]?.id ?? "");
+  const [manualId, setManualId] = useState<string | null>(null);
+
+  const activeId =
+    manualId ??
+    (noteParam && knowledgeNotes.some((n) => n.id === noteParam)
+      ? noteParam
+      : (knowledgeNotes[0]?.id ?? ""));
 
   const seededNotes = useLiveQuery(async () => {
     if (status !== "ready") return null;
@@ -67,8 +77,8 @@ export function NotesView() {
         </p>
         <h2 className="font-display text-4xl tracking-tight md:text-5xl">Notes</h2>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Beginner → intermediate → advanced notes with diagrams, interview prompts, and
-          tips backed by public docs.{" "}
+          Textbook-style notes with beginner → advanced readings, reference figures,
+          interview prompts, and tips.{" "}
           {seededNotes ? `${seededNotes.length} notes synced locally.` : null}
         </p>
         <div className="relative max-w-md">
@@ -96,7 +106,7 @@ export function NotesView() {
                   <button
                     key={note.id}
                     type="button"
-                    onClick={() => setActiveId(note.id)}
+                    onClick={() => setManualId(note.id)}
                     className={cn(
                       "w-full rounded-xl border px-3 py-3 text-left text-sm transition-colors",
                       active?.id === note.id
@@ -125,6 +135,22 @@ export function NotesView() {
               <Badge variant="secondary">{active.folder}</Badge>
               <h3 className="font-display text-3xl tracking-tight">{active.title}</h3>
             </div>
+
+            {active.imageUrl ? (
+              <figure className="overflow-hidden rounded-xl border bg-[#0b1220]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={withBasePath(active.imageUrl)}
+                  alt={active.title}
+                  className="h-auto w-full"
+                />
+                {active.imageCaption ? (
+                  <figcaption className="border-t px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+                    {active.imageCaption}
+                  </figcaption>
+                ) : null}
+              </figure>
+            ) : null}
 
             {(
               [

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="220" viewBox="0 0 920 220" role="img" aria-label="TA Tooling Loop">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#132337"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#5eead4"/>
+    </marker>
+  </defs>
+  <rect width="920" height="220" fill="url(#bg)"/>
+  <text x="32" y="44" fill="#99f6e4" font-family="Segoe UI,system-ui,sans-serif" font-size="22" font-weight="600">TA Tooling Loop</text>
+  <text x="32" y="68" fill="#94a3b8" font-family="Segoe UI,system-ui,sans-serif" font-size="13">Technical Artist reference · study diagram</text>
+  <rect x="182" y="90" width="130" height="70" rx="10" fill="#0f766e" opacity="0.92"/><text x="247" y="130" text-anchor="middle" fill="#ecfeff" font-family="Segoe UI,system-ui,sans-serif" font-size="12">Author</text><path d="M314 125 L322 125" stroke="#5eead4" stroke-width="2" marker-end="url(#arrow)"/><rect x="324" y="90" width="130" height="70" rx="10" fill="#0f766e" opacity="0.92"/><text x="389" y="130" text-anchor="middle" fill="#ecfeff" font-family="Segoe UI,system-ui,sans-serif" font-size="12">Validate</text><path d="M456 125 L464 125" stroke="#5eead4" stroke-width="2" marker-end="url(#arrow)"/><rect x="466" y="90" width="130" height="70" rx="10" fill="#0f766e" opacity="0.92"/><text x="531" y="130" text-anchor="middle" fill="#ecfeff" font-family="Segoe UI,system-ui,sans-serif" font-size="12">Report</text><path d="M598 125 L606 125" stroke="#5eead4" stroke-width="2" marker-end="url(#arrow)"/><rect x="608" y="90" width="130" height="70" rx="10" fill="#0f766e" opacity="0.92"/><text x="673" y="130" text-anchor="middle" fill="#ecfeff" font-family="Segoe UI,system-ui,sans-serif" font-size="12">Iterate</text>
+</svg>

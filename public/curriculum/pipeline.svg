@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="220" viewBox="0 0 920 220" role="img" aria-label="Rendering Pipeline">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#132337"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#5eead4"/>
+    </marker>
+  </defs>
+  <rect width="920" height="220" fill="url(#bg)"/>
+  <text x="32" y="44" fill="#99f6e4" font-family="Segoe UI,system-ui,sans-serif" font-size="22" font-weight="600">Rendering Pipeline</text>
+  <text x="32" y="68" fill="#94a3b8" font-family="Segoe UI,system-ui,sans-serif" font-size="13">Technical Artist reference · study diagram</text>
+  <rect x="28" y="90" width="113" height="70" rx="10" fill="#0f766e" opacity="0.92"/><text x="84.5" y="130" text-anchor="middle" fill="#ecfeff" font-family="Segoe UI,system-ui,sans-serif" font-size="12">Scene</text><path d="M143 125 L151 125" stroke="#5eead4" stroke-width="2" marker-end="url(#arrow)"/><rect x="153" y="90" width="113" height="70" rx="10" fill="#0f766e" opacity="0.92"/><text x="209.5" y="130" text-anchor="middle" fill="#ecfeff" font-family="Segoe UI,system-ui,sans-serif" font-size="12">Cull</text><path d="M268 125 L276 125" stroke="#5eead4" stroke-width="2" marker-end="url(#arrow)"/><rect x="278" y="90" width="113" height="70" rx="10" fill="#0f766e" opacity="0.92"/><text x="334.5" y="130" text-anchor="middle" fill="#ecfeff" font-family="Segoe UI,system-ui,sans-serif" font-size="12">Shadows</text><path d="M393 125 L401 125" stroke="#5eead4" stroke-width="2" marker-end="url(#arrow)"/><rect x="403" y="90" width="113" height="70" rx="10" fill="#0f766e" opacity="0.92"/><text x="459.5" y="130" text-anchor="middle" fill="#ecfeff" font-family="Segoe UI,system-ui,sans-serif" font-size="12">Opaque</text><path d="M518 125 L526 125" stroke="#5eead4" stroke-width="2" marker-end="url(#arrow)"/><rect x="528" y="90" width="113" height="70" rx="10" fill="#0f766e" opacity="0.92"/><text x="584.5" y="130" text-anchor="middle" fill="#ecfeff" font-family="Segoe UI,system-ui,sans-serif" font-size="12">Transparent</text><path d="M643 125 L651 125" stroke="#5eead4" stroke-width="2" marker-end="url(#arrow)"/><rect x="653" y="90" width="113" height="70" rx="10" fill="#0f766e" opacity="0.92"/><text x="709.5" y="130" text-anchor="middle" fill="#ecfeff" font-family="Segoe UI,system-ui,sans-serif" font-size="12">Post</text><path d="M768 125 L776 125" stroke="#5eead4" stroke-width="2" marker-end="url(#arrow)"/><rect x="778" y="90" width="113" height="70" rx="10" fill="#0f766e" opacity="0.92"/><text x="834.5" y="130" text-anchor="middle" fill="#ecfeff" font-family="Segoe UI,system-ui,sans-serif" font-size="12">Present</text>
+</svg>

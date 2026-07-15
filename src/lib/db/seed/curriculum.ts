@@ -6,6 +6,8 @@ import {
   lessons as mentorLessons,
   projects as curriculumProjects,
   tipsCatalog,
+  weekChapterToMarkdown,
+  buildWeekChapter,
   yearRoadmap,
 } from "@/lib/curriculum";
 import { createEntity } from "../repository";
@@ -36,7 +38,7 @@ import type {
 const due = () => new Date().toISOString();
 
 /** Bump when seed content gains new IDs so soft-fill runs for existing installs. */
-export const SEED_VERSION = 3;
+export const SEED_VERSION = 4;
 
 function slug(input: string): string {
   return input
@@ -184,34 +186,12 @@ export function buildSeedData() {
   }
 
   for (const week of yearRoadmap) {
-    const tips = formatTipsMarkdown(week.tipsAndTricks);
-    const refs = formatRefsMarkdown(week.references);
-    const resourceLines = week.resources
-      .map((r) => `- ${r.url ? `[${r.title}](${r.url})` : r.title} (${r.type})`)
-      .join("\n");
+    const chapter = buildWeekChapter(week);
     roadmapNodes.push(
       createEntity({
         id: week.id,
         title: `W${String(week.week).padStart(2, "0")}: ${week.title}`,
-        description: [
-          `**Outcome:** ${week.expectedOutcome}`,
-          "",
-          `**Objectives:** ${week.objectives.join("; ")}`,
-          "",
-          `**Topics:** ${week.topics.join(", ")}`,
-          "",
-          `**Mini project:** ${week.miniProject}`,
-          "",
-          `**Portfolio:** ${week.portfolioPiece}`,
-          "",
-          `**Revision:** ${week.revisionDay}`,
-          "",
-          "**Resources:**",
-          resourceLines,
-          "",
-          tips,
-          refs,
-        ].join("\n"),
+        description: weekChapterToMarkdown(chapter),
         parentId: `road-month-${String(week.month).padStart(2, "0")}`,
         dependsOn: [],
         status: week.week === 1 ? "in_progress" : "not_started",

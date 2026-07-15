@@ -1,3 +1,5 @@
+import { figureForNoteId } from "./diagrams";
+import { primersForTopics } from "./topic-chapters";
 import { refsForTopics, tipsForTopics } from "./tips-index";
 import type {
   KnowledgeNote,
@@ -11,6 +13,11 @@ import type {
   WeekPlan,
   WeekPlanInput,
 } from "./types";
+
+function deepenProse(existing: string, appendix: string): string {
+  if (existing.includes(appendix.slice(0, 48))) return existing;
+  return `${existing.trim()}\n\n${appendix.trim()}`;
+}
 
 function mergeTips(existing: TipTrick[] | undefined, generated: TipTrick[]): TipTrick[] {
   const out: TipTrick[] = [...(existing ?? [])];
@@ -138,8 +145,17 @@ function resourcesForTopics(topics: string[]): Reference[] {
 
 export function enrichLesson(lesson: LessonBlockInput): LessonBlock {
   const topicKey = `${lesson.topicPath} ${lesson.title}`;
+  const primers = primersForTopics([lesson.title, lesson.topicPath]);
+  let explanation = lesson.explanation;
+  for (const primer of primers.slice(0, 2)) {
+    explanation = deepenProse(
+      explanation,
+      `## Textbook reading — ${primer.title}\n\n${primer.reading}\n\n**Analogy:** ${primer.analogy}\n\n**Worked example:** ${primer.workedExample}`,
+    );
+  }
   return {
     ...lesson,
+    explanation,
     tipsAndTricks: mergeTips(lesson.tipsAndTricks, tipsForTopics(topicKey)),
     references: mergeRefs(lesson.references, refsForTopics(topicKey)),
   };
@@ -170,8 +186,36 @@ export function enrichWeek(week: WeekPlanInput): WeekPlan {
 
 export function enrichNote(note: KnowledgeNoteInput): KnowledgeNote {
   const topicKey = `${note.folder} ${note.title} ${note.tags.join(" ")}`;
+  const primers = primersForTopics([note.title, note.folder, ...note.tags]);
+  const primer = primers[0];
+  const figure = figureForNoteId(note.id);
+
+  let beginner = note.beginner;
+  let intermediate = note.intermediate;
+  let advanced = note.advanced;
+
+  if (primer) {
+    beginner = deepenProse(
+      beginner,
+      `### Study notes\n${primer.reading.split("\n\n")[0]}\n\n**Analogy:** ${primer.analogy}`,
+    );
+    intermediate = deepenProse(
+      intermediate,
+      `### Going deeper\n${primer.reading.split("\n\n").slice(1).join("\n\n") || primer.reading}\n\n**Worked example:** ${primer.workedExample}`,
+    );
+    advanced = deepenProse(
+      advanced,
+      `### Mastery checks\n${primer.checkQuestions.map((c) => `- ${c.q} → ${c.a}`).join("\n")}`,
+    );
+  }
+
   return {
     ...note,
+    beginner,
+    intermediate,
+    advanced,
+    imageUrl: note.imageUrl ?? figure?.src,
+    imageCaption: note.imageCaption ?? figure?.caption,
     tipsAndTricks: mergeTips(note.tipsAndTricks, tipsForTopics(topicKey)),
     references: mergeRefs(note.references, refsForTopics(topicKey)),
   };

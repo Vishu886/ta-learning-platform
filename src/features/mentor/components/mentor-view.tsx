@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
   Brain,
@@ -46,8 +47,13 @@ function scoreAnswer(answer: string, expected: string, options: string[]): numbe
 
 export function MentorView() {
   const { status } = useDatabase();
+  const search = useSearchParams();
+  const lessonParam = search.get("lesson");
+  const paramLessonIndex = lessons.findIndex((l) => l.id === lessonParam);
   const [mode, setMode] = useState<MentorMode>("lesson");
-  const [lessonIndex, setLessonIndex] = useState(0);
+  const [manualLessonIndex, setManualLessonIndex] = useState<number | null>(null);
+  const lessonIndex =
+    manualLessonIndex ?? (paramLessonIndex >= 0 ? paramLessonIndex : 0);
   const [phase, setPhase] = useState<QuizPhase>("teach");
   const [quizIndex, setQuizIndex] = useState(0);
   const [answer, setAnswer] = useState("");
@@ -133,7 +139,7 @@ export function MentorView() {
   }
 
   function goToLesson(index: number) {
-    setLessonIndex(index);
+    setManualLessonIndex(index);
     setPhase("teach");
     setQuizIndex(0);
     setAnswer("");

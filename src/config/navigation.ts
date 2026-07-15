@@ -66,6 +66,12 @@ export const mainNav: NavGroup[] = [
         description: "Interactive TA mentor",
       },
       { title: "Roadmap", href: "/roadmap/", icon: Route, description: "52-week plan" },
+      {
+        title: "Syllabus",
+        href: "/syllabus/",
+        icon: BookMarked,
+        description: "Study-book TOC & chapters",
+      },
       { title: "Courses", href: "/courses/", icon: GraduationCap, description: "Course viewer" },
       { title: "Learn", href: "/learn/", icon: BookOpen, description: "Timer & tasks" },
       {
