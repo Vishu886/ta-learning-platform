@@ -39,7 +39,7 @@ import type {
 const due = () => new Date().toISOString();
 
 /** Bump when seed content gains new IDs or refreshes card/quiz bodies. */
-export const SEED_VERSION = 6;
+export const SEED_VERSION = 8;
 
 function slug(input: string): string {
   return input
@@ -822,6 +822,16 @@ export function buildSeedData() {
       tags: ["gpu", "classic"],
       read: false,
       notes: "",
+    }),
+    createEntity({
+      id: "res-book-of-shaders",
+      title: "The Book of Shaders",
+      url: "https://thebookofshaders.com/",
+      type: "book",
+      tags: ["shaders", "glsl", "fundamentals"],
+      read: false,
+      notes:
+        "Interactive GLSL primer (ch. 00–12+). Cite chapters like *(The Book of Shaders, ch. 05)*. Pair with Unity Shader Graph / HLSL after you can draw shapes and noise by hand.",
     }),
     ...tipsCatalog.flatMap((tip): Resource[] =>
       tip.references

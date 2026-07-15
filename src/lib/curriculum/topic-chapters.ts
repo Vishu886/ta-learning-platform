@@ -203,15 +203,19 @@ Author albedo free of lighting; metallic for conductors; roughness as the hero d
 
 **Why TAs care.** Keywords multiply compiled variants (load time/memory). Discard-happy dissolves can overdraw themselves into death. Artist knobs must be few and named in human.
 
-**Level up.** Holistic introduces shaders as small programs manipulating surface textures — from water to toon ${cite("hgd3", 13)}. Roda lists HLSL/GLSL beside Python and C# as languages in the TA orbit ${cite("epta", 20)}. Keep CBUFFER layouts SRP-Batcher friendly; ship look-dev as controlled masters with Mid-tier fallbacks.`,
+**Level up.** Holistic introduces shaders as small programs manipulating surface textures — from water to toon ${cite("hgd3", 13)}. Roda lists HLSL/GLSL beside Python and C# as languages in the TA orbit ${cite("epta", 20)}. Before you drown in engine includes, walk *The Book of Shaders* — uniforms ${cite("bos", 3)}, shaping functions ${cite("bos", 5)}, colors ${cite("bos", 6)}, shapes ${cite("bos", 7)}, patterns ${cite("bos", 9)}, then noise ${cite("bos", 11)}. Keep CBUFFER layouts SRP-Batcher friendly; ship look-dev as controlled masters with Mid-tier fallbacks.`,
     analogy:
-      "Shader Graph is sous-vide — fast and safe; HLSL is a chef’s knife — sharper, easier to cut the frame budget.",
+      "Shader Graph is sous-vide — fast and safe; HLSL is a chef’s knife — sharper, easier to cut the frame budget. Book of Shaders is the cooking class before either.",
     workedExample:
-      "Dissolve subgraph: noise, threshold, rim emissive. Expose Threshold/EdgeWidth only. Capture overdraw with/without heavy discard.",
+      "Dissolve subgraph: noise, threshold, rim emissive. Expose Threshold/EdgeWidth only. Capture overdraw with/without heavy discard. Drill the same idea in Book of Shaders ch. 05–11 first if Graph feels magical.",
     checkQuestions: [
       {
         q: "Why limit shader keywords?",
         a: "Each keyword multiplies compiled variants and load/memory cost.",
+      },
+      {
+        q: "Where should you learn fragment math gently before Unity includes?",
+        a: "The Book of Shaders (ch. 00–07 drawing; 10–12 noise) — https://thebookofshaders.com/",
       },
     ],
   },

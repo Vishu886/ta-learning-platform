@@ -171,6 +171,16 @@ export function figureForNoteId(noteId: string): CurriculumFigure | undefined {
     "kn-houdini": "asset-pipeline",
     "kn-python": "tools",
     "kn-csharp": "tools",
+    "kn-asset-pipeline": "asset-pipeline",
+    "kn-git-ta": "tools",
+    "kn-editor-scripting": "tools",
+    "kn-profiling": "profiler",
+    "kn-build-pipeline": "asset-pipeline",
+    "kn-procedural-generation": "tools",
+    "kn-portfolio": "tools",
+    "kn-look-dev": "lighting",
+    "kn-vfx-graph": "vfx-graph",
+    "kn-post-processing": "lighting",
   };
   const id = map[noteId];
   return id ? curriculumFigures[id] : undefined;

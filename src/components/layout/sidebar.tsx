@@ -21,21 +21,32 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
   return (
     <div
       className={cn(
-        "flex h-full flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground",
+        "flex h-full flex-col border-r border-sidebar-border bg-sidebar/95 text-sidebar-foreground backdrop-blur-sm",
         sidebarCollapsed ? "w-[72px]" : "w-64",
         className,
       )}
     >
       <div
         className={cn(
-          "flex h-14 items-center border-b border-sidebar-border px-4",
+          "flex h-14 items-center gap-3 border-b border-sidebar-border px-4",
           sidebarCollapsed && "justify-center px-2",
         )}
       >
         {!sidebarCollapsed && (
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{siteConfig.shortName}</p>
-            <p className="truncate text-xs text-muted-foreground">{siteConfig.role}</p>
+            <div className="flex items-center gap-2.5">
+              <span className="flex size-7 items-center justify-center rounded-md bg-signal text-[10px] font-bold tracking-wide text-signal-foreground">
+                VT
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold tracking-tight">
+                  {siteConfig.shortName}
+                </p>
+                <p className="truncate text-[11px] text-muted-foreground">
+                  {siteConfig.author}
+                </p>
+              </div>
+            </div>
           </div>
         )}
         <Button
@@ -54,13 +65,11 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
       </div>
 
       <ScrollArea className="flex-1 px-2 py-3">
-        <nav className="space-y-4">
+        <nav className="space-y-5">
           {mainNav.map((group) => (
             <div key={group.label} className="space-y-1">
               {!sidebarCollapsed && (
-                <p className="px-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                  {group.label}
-                </p>
+                <p className="eyebrow px-3 pb-1">{group.label}</p>
               )}
               <div className="space-y-0.5">
                 {group.items.map((item) => (
@@ -95,16 +104,21 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       <div className="border-b border-sidebar-border px-4 py-4">
-        <p className="text-sm font-semibold">{siteConfig.name}</p>
-        <p className="text-xs text-muted-foreground">{siteConfig.author}</p>
+        <div className="flex items-center gap-2.5">
+          <span className="flex size-7 items-center justify-center rounded-md bg-signal text-[10px] font-bold tracking-wide text-signal-foreground">
+            VT
+          </span>
+          <div>
+            <p className="text-sm font-semibold tracking-tight">{siteConfig.name}</p>
+            <p className="text-xs text-muted-foreground">{siteConfig.author}</p>
+          </div>
+        </div>
       </div>
       <ScrollArea className="flex-1 px-2 py-3">
-        <nav className="space-y-4">
+        <nav className="space-y-5">
           {mainNav.map((group) => (
             <div key={group.label} className="space-y-1">
-              <p className="px-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                {group.label}
-              </p>
+              <p className="eyebrow px-3 pb-1">{group.label}</p>
               <div className="space-y-0.5">
                 {group.items.map((item) => (
                   <NavLink key={item.href} item={item} onNavigate={onNavigate} />

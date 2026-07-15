@@ -509,6 +509,50 @@ export const tipsCatalog: (TipTrick & { id: string; topics: string[] })[] = [
       },
     ],
   },
+  {
+    id: "tip-look-dev-rig",
+    topics: ["lookdev", "look-dev", "lighting", "materials", "pbr"],
+    tip: "Lock look-dev under a neutral grey-ball rig + gameplay post chain before approving hero materials.",
+    why: "Materials approved only under a beauty spotlight lie in actual levels — neutral rigs catch energy and roughness mistakes early.",
+    references: [
+      {
+        title: "Essential Programming for the Technical Artist — Look-dev & lighting expectations (pp. 12–13)",
+        type: "book",
+        author: "Chris Roda",
+      },
+      {
+        title: "Holistic Game Development with Unity, 3rd ed. — Shaders & surface response (pp. 13–16)",
+        type: "book",
+        author: "Penny de Byl",
+      },
+    ],
+  },
+  {
+    id: "tip-book-of-shaders",
+    topics: ["shaders", "hlsl", "shader-graph", "glsl", "fragment", "noise", "fundamentals"],
+    tip: "Before hunting URP include stacks, spend evenings in The Book of Shaders — then rebuild the idea live in Practice Labs → Shader Lab (and pair Python drills in Python Lab).",
+    why: "Fragment math becomes muscle memory; Graph/HLSL stop feeling like black boxes when interviews ask ‘explain a dissolve’.",
+    references: [
+      {
+        title: "The Book of Shaders — Home",
+        url: "https://thebookofshaders.com/",
+        type: "book",
+        author: "Patricio Gonzalez Vivo & Jen Lowe",
+      },
+      {
+        title: "The Book of Shaders — Algorithmic drawing (ch. 05)",
+        url: "https://thebookofshaders.com/05/",
+        type: "book",
+        author: "Patricio Gonzalez Vivo & Jen Lowe",
+      },
+      {
+        title: "The Book of Shaders — Noise (ch. 11)",
+        url: "https://thebookofshaders.com/11/",
+        type: "book",
+        author: "Patricio Gonzalez Vivo & Jen Lowe",
+      },
+    ],
+  },
 ];
 
 export const canonicalReferences: Reference[] = [
@@ -533,6 +577,12 @@ export const canonicalReferences: Reference[] = [
     url: "https://learnopengl.com/",
     author: "Joey de Vries",
     type: "article",
+  },
+  {
+    title: "The Book of Shaders",
+    url: "https://thebookofshaders.com/",
+    author: "Patricio Gonzalez Vivo & Jen Lowe",
+    type: "book",
   },
   {
     title: "GPU Gems (NVIDIA)",

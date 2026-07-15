@@ -2,8 +2,8 @@ import type { Reference } from "./types";
 
 /**
  * Local study-shelf books incorporated into week readings.
- * Citations use: *(Book Title, p. N)* or *(Book Title, 3rd ed., p. N)*.
- * Page numbers refer to printed book pages from the editions listed here.
+ * Print books cite printed pages: *(Book Title, p. N)* / *(…, 3rd ed., pp. N–M)*.
+ * Web books (Book of Shaders) cite chapters: *(The Book of Shaders, ch. 05)*.
  */
 
 export type StudyBook = {
@@ -14,6 +14,10 @@ export type StudyBook = {
   edition?: string;
   year: number;
   whyForTA: string;
+  /** Landing page for web books / companion sites. */
+  url?: string;
+  /** How `page`/`pageEnd` on cites should be spoken. */
+  citeStyle?: "page" | "chapter";
 };
 
 export const STUDY_BOOKS: StudyBook[] = [
@@ -54,26 +58,63 @@ export const STUDY_BOOKS: StudyBook[] = [
     whyForTA:
       "Playable systems literacy: simplicity vs complexity, fairness of randomness, mechanics-as-message — useful when TAs build prototyping toys and VFX feedback.",
   },
+  {
+    id: "bos",
+    shortCite: "The Book of Shaders",
+    title: "The Book of Shaders",
+    author: "Patricio Gonzalez Vivo & Jen Lowe",
+    year: 2015,
+    url: "https://thebookofshaders.com/",
+    citeStyle: "chapter",
+    whyForTA:
+      "Gentlest path into fragment-shader thinking: uniforms, shaping functions, colors, shapes, matrices, patterns, noise — perfect before/while Unity Shader Graph & HLSL.",
+  },
 ];
 
 export type BookPageCite = {
   bookId: StudyBook["id"];
-  /** Printed page number (or start of a short range). */
+  /**
+   * Printed page (page-style books) or chapter number (chapter-style web books).
+   * Book of Shaders chapters: 0 preface, 2 hello world, 5 shaping, 6 colors, 7 shapes, 9 patterns, 10 random, 11 noise…
+   */
   page: number;
-  /** Optional end page for a range. */
+  /** Optional end page / end chapter for a short range. */
   pageEnd?: number;
   note: string;
+  /** Optional deep link override (defaults from book.url + chapter for BoS). */
+  url?: string;
 };
+
+function formatChapter(n: number): string {
+  return String(Math.max(0, Math.floor(n))).padStart(2, "0");
+}
+
+function citeLocator(book: StudyBook, cite: BookPageCite): string {
+  if (book.citeStyle === "chapter") {
+    const start = formatChapter(cite.page);
+    if (cite.pageEnd != null && cite.pageEnd !== cite.page) {
+      return `ch. ${start}–${formatChapter(cite.pageEnd)}`;
+    }
+    return `ch. ${start}`;
+  }
+  if (cite.pageEnd && cite.pageEnd !== cite.page) {
+    return `pp. ${cite.page}–${cite.pageEnd}`;
+  }
+  return `p. ${cite.page}`;
+}
+
+export function bookChapterUrl(book: StudyBook, chapter: number): string | undefined {
+  if (!book.url) return undefined;
+  if (book.citeStyle !== "chapter") return book.url;
+  const base = book.url.replace(/\/$/, "");
+  return `${base}/${formatChapter(chapter)}/`;
+}
 
 export function formatBookCite(cite: BookPageCite): string {
   const book = STUDY_BOOKS.find((b) => b.id === cite.bookId);
   if (!book) return `(Unknown source, p. ${cite.page})`;
   const ed = book.edition ? `, ${book.edition}` : "";
-  const pages =
-    cite.pageEnd && cite.pageEnd !== cite.page
-      ? `pp. ${cite.page}–${cite.pageEnd}`
-      : `p. ${cite.page}`;
-  return `(${book.shortCite}${ed}, ${pages})`;
+  return `(${book.shortCite}${ed}, ${citeLocator(book, cite)})`;
 }
 
 /** Inline markdown citation helper used inside readings. */
@@ -83,20 +124,22 @@ export function cite(bookId: BookPageCite["bookId"], page: number, pageEnd?: num
 
 export function bookCiteToReference(cite: BookPageCite): Reference {
   const book = STUDY_BOOKS.find((b) => b.id === cite.bookId)!;
-  const pages =
-    cite.pageEnd && cite.pageEnd !== cite.page
-      ? `pp. ${cite.page}–${cite.pageEnd}`
-      : `p. ${cite.page}`;
+  const locator = citeLocator(book, cite);
+  const url =
+    cite.url ??
+    (book.citeStyle === "chapter" ? bookChapterUrl(book, cite.page) : book.url);
   return {
-    title: `${book.title}${book.edition ? ` (${book.edition})` : ""} — ${cite.note} (${pages})`,
+    title: `${book.title}${book.edition ? ` (${book.edition})` : ""} — ${cite.note} (${locator})`,
     author: book.author,
     type: "book",
+    url,
   };
 }
 
 /**
  * Curated “Further reading” shelves by roadmap month (1–12).
  * Prefer Holistic 3rd ed. over older PDFDrive edition where topics overlap.
+ * Book of Shaders chapters pull from https://thebookofshaders.com/
  */
 export function furtherReadingForMonth(month: number): BookPageCite[] {
   const byMonth: Record<number, BookPageCite[]> = {
@@ -120,6 +163,11 @@ export function furtherReadingForMonth(month: number): BookPageCite[] {
         pageEnd: 55,
         note: "Games as systems (objects, attributes, relationships, environment)",
       },
+      {
+        bookId: "bos",
+        page: 0,
+        note: "What is a shader? — teen-clear first words before Unity",
+      },
     ],
     2: [
       {
@@ -139,6 +187,12 @@ export function furtherReadingForMonth(month: number): BookPageCite[] {
         page: 15,
         pageEnd: 17,
         note: "Programming strategies: task ID, one line at a time",
+      },
+      {
+        bookId: "bos",
+        page: 1,
+        pageEnd: 2,
+        note: "Getting started + Hello World fragment",
       },
     ],
     3: [
@@ -160,6 +214,12 @@ export function furtherReadingForMonth(month: number): BookPageCite[] {
         pageEnd: 23,
         note: "Languages TAs meet: Python, HLSL/GLSL, C#",
       },
+      {
+        bookId: "bos",
+        page: 5,
+        pageEnd: 7,
+        note: "Shaping functions, colors, shapes — build intuition before Graph",
+      },
     ],
     4: [
       {
@@ -179,6 +239,12 @@ export function furtherReadingForMonth(month: number): BookPageCite[] {
         page: 1,
         pageEnd: 11,
         note: "Simplicity birthing complexity (Go) — system elegance for tools",
+      },
+      {
+        bookId: "bos",
+        page: 8,
+        pageEnd: 9,
+        note: "Matrices & patterns — tiling, UV space literacy",
       },
     ],
     5: [
@@ -200,6 +266,12 @@ export function furtherReadingForMonth(month: number): BookPageCite[] {
         pageEnd: 146,
         note: "Optimizing game space: poly reduction, LOD, billboards",
       },
+      {
+        bookId: "bos",
+        page: 10,
+        pageEnd: 11,
+        note: "Random & noise — the math behind dissolve, wind, dither",
+      },
     ],
     6: [
       {
@@ -220,6 +292,12 @@ export function furtherReadingForMonth(month: number): BookPageCite[] {
         pageEnd: 155,
         note: "Magic circle framing — tools define play space boundaries",
       },
+      {
+        bookId: "bos",
+        page: 3,
+        pageEnd: 4,
+        note: "Uniforms & running shaders — how live parameters reach pixels",
+      },
     ],
     7: [
       {
@@ -239,6 +317,11 @@ export function furtherReadingForMonth(month: number): BookPageCite[] {
         page: 13,
         pageEnd: 28,
         note: "Randomness, agency & fairness — useful for VFX & proc noise UX",
+      },
+      {
+        bookId: "bos",
+        page: 12,
+        note: "Cellular noise — organic breakup for foam, rocks, camouflage",
       },
     ],
     8: [
@@ -280,6 +363,11 @@ export function furtherReadingForMonth(month: number): BookPageCite[] {
         pageEnd: 482,
         note: "Regular expressions for naming & path hygiene",
       },
+      {
+        bookId: "bos",
+        page: 5,
+        note: "Revisit shaping functions when authoring tool-preview gradients",
+      },
     ],
     10: [
       {
@@ -299,6 +387,12 @@ export function furtherReadingForMonth(month: number): BookPageCite[] {
         page: 101,
         pageEnd: 115,
         note: "Challenging complexity without drowning players (or artists)",
+      },
+      {
+        bookId: "bos",
+        page: 11,
+        pageEnd: 12,
+        note: "Noise → cellular: procedural textures without huge bitmaps",
       },
     ],
     11: [
@@ -346,6 +440,11 @@ export function furtherReadingForMonth(month: number): BookPageCite[] {
         pageEnd: 39,
         note: "Discernable outcomes for portfolio case studies",
       },
+      {
+        bookId: "bos",
+        page: 2,
+        note: "Show a Book-of-Shaders-style experiment in your reel (hello → pattern)",
+      },
     ],
   };
 
@@ -381,6 +480,11 @@ export function syllabusBibliography(): Array<{
     {
       book: STUDY_BOOKS[3]!,
       focusPages: "Ch. 1–2, 6, 9 (esp. pp. 1–28, 67–82, 101–115)",
+    },
+    {
+      book: STUDY_BOOKS[4]!,
+      focusPages:
+        "https://thebookofshaders.com/ — ch. 00–02 (start), 03–04 (uniforms), 05–09 (drawing), 10–12 (noise); open the interactive examples",
     },
   ];
 }

@@ -151,6 +151,11 @@ export function ChallengesView() {
         </h2>
         <p className="max-w-2xl text-sm text-muted-foreground">
           20 guided portfolio projects with Dungeon Raider–style mentoring.
+          For live coding drills, open{" "}
+          <Link href="/practice/" className="text-teal-400 hover:underline">
+            Practice Labs
+          </Link>{" "}
+          (Shader Lab + Python Lab).
         </p>
       </header>
       <div className="grid gap-4 md:grid-cols-2">

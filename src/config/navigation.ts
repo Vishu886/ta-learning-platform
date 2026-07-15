@@ -20,9 +20,11 @@ import {
   Settings,
   Sparkles,
   Target,
+  Terminal,
   Timer,
   Trophy,
   UserRound,
+  Wand2,
 } from "lucide-react";
 
 export type NavItem = {
@@ -79,6 +81,29 @@ export const mainNav: NavGroup[] = [
         href: "/journal/",
         icon: NotebookPen,
         description: "Daily learning journal",
+      },
+    ],
+  },
+  {
+    label: "Practice Labs",
+    items: [
+      {
+        title: "Practice Hub",
+        href: "/practice/",
+        icon: Code2,
+        description: "Shader & Python labs",
+      },
+      {
+        title: "Shader Lab",
+        href: "/shader-lab/",
+        icon: Wand2,
+        description: "Live GLSL playground",
+      },
+      {
+        title: "Python Lab",
+        href: "/python-lab/",
+        icon: Terminal,
+        description: "Browser Python drills",
       },
     ],
   },
@@ -149,6 +174,8 @@ export const bottomNav: NavItem[] = [
 
 export const quickNavItems: NavItem[] = [
   { title: "Open mentor", href: "/mentor/", icon: UserRound },
+  { title: "Shader Lab", href: "/shader-lab/", icon: Wand2 },
+  { title: "Python Lab", href: "/python-lab/", icon: Terminal },
   { title: "Start studying", href: "/learn/", icon: Flame },
   { title: "Open syllabus", href: "/syllabus/", icon: BookMarked },
   { title: "Learning journal", href: "/journal/", icon: NotebookPen },

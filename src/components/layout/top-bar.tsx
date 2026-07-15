@@ -28,7 +28,7 @@ export function TopBar({ title, description }: TopBarProps) {
   const isDark = (theme === "system" ? resolvedTheme : theme) === "dark";
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur md:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border/60 bg-background/70 px-4 backdrop-blur-md md:px-6">
       <Button
         variant="ghost"
         size="icon-sm"
@@ -40,7 +40,7 @@ export function TopBar({ title, description }: TopBarProps) {
       </Button>
 
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-sm font-medium tracking-wide text-muted-foreground md:text-sm">
+        <h1 className="truncate text-sm font-medium tracking-tight text-foreground/80">
           {title ?? siteConfig.shortName}
         </h1>
         {description ? (
@@ -51,13 +51,13 @@ export function TopBar({ title, description }: TopBarProps) {
       <Button
         variant="outline"
         size="sm"
-        className="hidden gap-2 text-muted-foreground sm:inline-flex"
+        className="hidden gap-2 border-border/70 text-muted-foreground sm:inline-flex"
         disabled
         aria-label="Global search coming soon"
       >
         <Search className="size-4" />
         <span className="text-xs">Search</span>
-        <kbd className="pointer-events-none hidden rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px] lg:inline-block">
+        <kbd className="pointer-events-none hidden rounded border border-border/70 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] lg:inline-block">
           Ctrl K
         </kbd>
       </Button>
@@ -76,7 +76,7 @@ export function TopBar({ title, description }: TopBarProps) {
       )}
 
       <Avatar className="size-8">
-        <AvatarFallback className="bg-primary/10 text-xs font-medium text-primary">
+        <AvatarFallback className="bg-signal/15 text-xs font-semibold text-signal">
           VT
         </AvatarFallback>
       </Avatar>
