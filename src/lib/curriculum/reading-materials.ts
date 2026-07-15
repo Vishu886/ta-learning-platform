@@ -41,7 +41,11 @@ export type WeekChapter = {
   interviewQuestions: string[];
   revisionDay: string;
   /** Deep links into Mentor / Notes. */
-  furtherStudy: Array<{ label: string; href: string; kind: "mentor" | "notes" | "syllabus" }>;
+  furtherStudy: Array<{
+    label: string;
+    href: string;
+    kind: "mentor" | "notes" | "syllabus" | "roadmap";
+  }>;
   /** Page-cited shelf from local TA study books. */
   furtherReading: BookPageCite[];
   resources: WeekPlan["resources"];
@@ -156,6 +160,11 @@ Skim: ${shelfPreview || "see Further reading below"}. Prefer Holistic **3rd edit
   }));
 
   const furtherStudy: WeekChapter["furtherStudy"] = [
+    {
+      label: `Roadmap: Week ${week.week}`,
+      href: `/roadmap/`,
+      kind: "roadmap" as const,
+    },
     ...mentorLessons.map((l) => ({
       label: `Mentor: ${l.title}`,
       href: `/mentor/?lesson=${encodeURIComponent(l.id)}`,

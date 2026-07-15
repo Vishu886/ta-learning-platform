@@ -2,7 +2,7 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 import Link from "next/link";
-import { ArrowRight, Flame, UserRound } from "lucide-react";
+import { ArrowRight, BookMarked, Flame, UserRound } from "lucide-react";
 import { useDatabase } from "@/components/providers/database-provider";
 import { StudyHeatmap } from "@/components/shared/study-heatmap";
 import { Badge } from "@/components/ui/badge";
@@ -165,6 +165,13 @@ export function DashboardView() {
               className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               Review cards
+            </Link>
+            <Link
+              href="/syllabus/"
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1")}
+            >
+              <BookMarked className="size-3.5" />
+              Syllabus
             </Link>
             <Link
               href="/roadmap/"

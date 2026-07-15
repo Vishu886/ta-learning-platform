@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CalendarRange, Target } from "lucide-react";
+import { ArrowRight, BookMarked, BookOpen, CalendarRange, Target } from "lucide-react";
 import { useDatabase } from "@/components/providers/database-provider";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -197,6 +197,13 @@ export function LearnView() {
               >
                 Roadmap
                 <ArrowRight className="size-4" />
+              </Link>
+              <Link
+                href="/syllabus/"
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-2")}
+              >
+                <BookMarked className="size-4" />
+                Syllabus
               </Link>
               <Link
                 href="/courses/"

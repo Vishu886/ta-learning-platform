@@ -76,6 +76,12 @@ export function HomeView() {
                 <ArrowRight className="size-4" />
               </Link>
               <Link
+                href="/syllabus/"
+                className={cn(buttonVariants({ variant: "outline" }), "gap-2")}
+              >
+                Open syllabus
+              </Link>
+              <Link
                 href="/portfolio/"
                 className={buttonVariants({ variant: "outline" })}
               >

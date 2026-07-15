@@ -27,6 +27,7 @@ export { buildInterviewBank } from "./interview-expand";
 export { curriculumFigures, figuresForTopics, figureForNoteId } from "./diagrams";
 export { buildWeekChapter, weekChapterToMarkdown, buildAllWeekChapters } from "./reading-materials";
 export { buildSyllabus, getChapterByWeekId } from "./syllabus";
+export { MONTH_TITLES, monthTitle } from "./month-titles";
 export { topicPrimers, primersForTopics } from "./topic-chapters";
 export {
   STUDY_BOOKS,

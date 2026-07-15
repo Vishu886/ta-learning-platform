@@ -150,6 +150,7 @@ export const bottomNav: NavItem[] = [
 export const quickNavItems: NavItem[] = [
   { title: "Open mentor", href: "/mentor/", icon: UserRound },
   { title: "Start studying", href: "/learn/", icon: Flame },
+  { title: "Open syllabus", href: "/syllabus/", icon: BookMarked },
   { title: "Learning journal", href: "/journal/", icon: NotebookPen },
   { title: "Review flashcards", href: "/flashcards/", icon: Brain },
   { title: "Open notes", href: "/notes/", icon: BookMarked },
