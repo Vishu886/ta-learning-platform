@@ -278,6 +278,174 @@ const GENERATED_SPECS: Spec[] = [
         tags: ["post"],
         difficulty: 5,
       },
+      {
+        prompt: "You have 30fps on mobile—walk through your first three profiling steps.",
+        sampleAnswer:
+          "Confirm Game view + target device, check CPU vs GPU bound in Profiler, then Overdraw/Frame Debugger for top offenders before guessing.",
+        tags: ["optimization", "profiling", "mobile"],
+        difficulty: 4,
+      },
+      {
+        prompt: "What is a graphics performance budget document?",
+        sampleAnswer:
+          "Per-SKU caps on draws, texture MB, lights, ms for post/VFX—living doc owned with art and engineering *(Holistic Game Development with Unity, 3rd ed., pp. 137–146)*.",
+        tags: ["optimization", "budgets"],
+        difficulty: 5,
+      },
+    ],
+  },
+  {
+    category: "technical_artist",
+    prefix: "pipe-extra",
+    prompts: [
+      {
+        prompt: "Design a folder structure for a live game art repo.",
+        sampleAnswer:
+          "Core/Boot local, Cosmetics remote, strict naming, one master per surface family, validators on PR—document who owns each tree.",
+        tags: ["pipeline"],
+        difficulty: 5,
+      },
+      {
+        prompt: "How do you roll out import presets without breaking legacy content?",
+        sampleAnswer:
+          "Grandfather list, apply presets on touch, batch migration sprint, report stragglers—never silent mass reimport.",
+        tags: ["pipeline", "import"],
+        difficulty: 6,
+      },
+      {
+        prompt: "What belongs in a TA onboarding checklist PDF?",
+        sampleAnswer:
+          "Naming, texel density, LOD policy, where validators live, who to ping, golden scene path—one page per week for month one.",
+        tags: ["pipeline", "mentoring"],
+        difficulty: 3,
+      },
+      {
+        prompt: "How do you run a content lock before cert?",
+        sampleAnswer:
+          "Freeze new masters/variants, only P0 perf/visual bugs, remote catalog version pinned, shader strip verified on kit.",
+        tags: ["pipeline", "production"],
+        difficulty: 7,
+      },
+    ],
+  },
+  {
+    category: "coding",
+    prefix: "pipe-code-extra",
+    prompts: [
+      {
+        prompt: "Sketch a JSON schema for a mesh validation report.",
+        sampleAnswer:
+          "version, assetPath, rules[{id, severity, message, fixHint}]—stable ids for CI dashboards *(Essential Programming for the Technical Artist, pp. 303–311)*.",
+        tags: ["pipeline", "python"],
+        difficulty: 5,
+      },
+      {
+        prompt: "How would you batch-renames assets with dry-run safety?",
+        sampleAnswer:
+          "--dry-run default, collision detection, log CSV, single undo commit; never rename without .meta awareness in Unity.",
+        tags: ["pipeline", "python"],
+        difficulty: 4,
+      },
+      {
+        prompt: "When is a pre-commit hook worth it for artists?",
+        sampleAnswer:
+          "Fast local checks (<10s): naming, max texture size, forbidden paths—slow stuff stays in CI.",
+        tags: ["pipeline", "ci"],
+        difficulty: 5,
+      },
+    ],
+  },
+  {
+    category: "shader",
+    prefix: "shader-opt-extra",
+    prompts: [
+      {
+        prompt: "How do you ship a stylized water shader with three quality tiers?",
+        sampleAnswer:
+          "High: refraction+foam; Med: scrolling normals only; Low: cubemap fake—same params, hidden switches, profile each.",
+        tags: ["optimization", "water"],
+        difficulty: 6,
+      },
+      {
+        prompt: "What shader data should never be authored as sRGB?",
+        sampleAnswer:
+          "Roughness, metallic, normals, masks—linear data; only albedo/emissive color textures are typically sRGB *(Holistic Game Development with Unity, 3rd ed., pp. 13–16)*.",
+        tags: ["pipeline", "color-space"],
+        difficulty: 3,
+      },
+    ],
+  },
+  {
+    category: "unity",
+    prefix: "unity-pipe-extra",
+    prompts: [
+      {
+        prompt: "How do Addressables labels help liveops pipeline?",
+        sampleAnswer:
+          "Tag seasonal/event bundles for remote download; document label→build script mapping and rollback catalog version.",
+        tags: ["pipeline", "addressables"],
+        difficulty: 5,
+      },
+      {
+        prompt: "AssetPostprocessor vs ScriptedImporter—when which?",
+        sampleAnswer:
+          "Postprocessor tweaks existing importers (textures/FBX); ScriptedImporter owns custom extensions—pick by file type.",
+        tags: ["pipeline", "editor"],
+        difficulty: 6,
+      },
+    ],
+  },
+  {
+    category: "unreal",
+    prefix: "unreal-pipe-extra",
+    prompts: [
+      {
+        prompt: "How do you structure Material Instances for a seasonal recolor event?",
+        sampleAnswer:
+          "Parent master with tint params; MIC presets per skin; avoid duplicating graphs; audit unused instances post-event.",
+        tags: ["pipeline", "materials"],
+        difficulty: 5,
+      },
+      {
+        prompt: "What is your UE submit checklist for a new environment biome?",
+        sampleAnswer:
+          "Nanite policy, LODs, PCG layers, streaming cells, material complexity stats, PSO playthrough capture attached.",
+        tags: ["pipeline", "optimization"],
+        difficulty: 6,
+      },
+    ],
+  },
+  {
+    category: "behavioral",
+    prefix: "beh-pipe-extra",
+    prompts: [
+      {
+        prompt: "Tell me about introducing a pipeline change artists resisted (STAR).",
+        sampleAnswer:
+          "New validator felt punitive → paired on fixes, added auto-fix button, showed hours saved—adoption followed.",
+        tags: ["pipeline", "star"],
+        difficulty: 5,
+      },
+    ],
+  },
+  {
+    category: "hr",
+    prefix: "hr-pipe-extra",
+    prompts: [
+      {
+        prompt: "How do you explain Technical Art to a parent or non-gamer?",
+        sampleAnswer:
+          "I make game visuals run fast and build tools so artists don't fight the engine—half artist brain, half problem-solver.",
+        tags: ["motivation"],
+        difficulty: 2,
+      },
+      {
+        prompt: "What school projects best predict TA success?",
+        sampleAnswer:
+          "Ones where you balanced look, performance, and a small tool or doc—not only a render still.",
+        tags: ["portfolio"],
+        difficulty: 3,
+      },
     ],
   },
 ];

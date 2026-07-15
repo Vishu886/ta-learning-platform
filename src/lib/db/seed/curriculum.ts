@@ -39,7 +39,7 @@ import type {
 const due = () => new Date().toISOString();
 
 /** Bump when seed content gains new IDs or refreshes card/quiz bodies. */
-export const SEED_VERSION = 6;
+export const SEED_VERSION = 7;
 
 function slug(input: string): string {
   return input

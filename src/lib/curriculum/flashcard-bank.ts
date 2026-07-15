@@ -339,6 +339,172 @@ const EXTRA: FlashItem[] = [
     ),
     tags: ["portfolio", "m11"],
   },
+  {
+    id: "fc-x-33",
+    deck: "Tools & Pipelines",
+    front: "Asset pipeline — teen version?",
+    back: studyBack(
+      "Like a factory line: make → export → import → check → play → ship. A broken early step ruins later ones.",
+      "TAs design the checks so artists don't ship silent bugs.",
+      { bookId: "epta", page: 5, pageEnd: 14 },
+    ),
+    tags: ["pipeline", "m8"],
+  },
+  {
+    id: "fc-x-34",
+    deck: "Tools & Pipelines",
+    front: "Why Git matters for TAs?",
+    back: studyBack(
+      "It is a time machine + safety net for binary art and scripts — branches, reviews, blame, and rollback.",
+      "Production teams cannot rely on Dropbox copies named final_FINAL.",
+    ),
+    tags: ["git", "m8"],
+  },
+  {
+    id: "fc-x-35",
+    deck: "Tools & Pipelines",
+    front: "Editor scripting vs runtime scripts?",
+    back: studyBack(
+      "Editor scripts help authors in the Unity Editor; runtime scripts run in the game. Mixing them can break player builds.",
+      "Keep editor APIs in Editor folders or Editor asmdefs.",
+      { bookId: "hgd3", page: 27, pageEnd: 46 },
+    ),
+    tags: ["csharp", "editor", "m8"],
+  },
+  {
+    id: "fc-x-36",
+    deck: "Optimization",
+    front: "Profiling golden rule?",
+    back: studyBack(
+      "Measure first. One change at a time. Capture before/after with the same scene and device.",
+      "Guessing 'just lower shadows' without evidence wastes weeks.",
+    ),
+    tags: ["profiler", "m6"],
+  },
+  {
+    id: "fc-x-37",
+    deck: "Optimization",
+    front: "CPU-bound vs GPU-bound — quick tell?",
+    back: studyBack(
+      "CPU-bound: waits on scripting/draw submission. GPU-bound: waits on vertex/pixel/bandwidth. Profiler + GPU capture name which.",
+      "Wrong fix applied to the wrong bottleneck is still slow.",
+    ),
+    tags: ["profiler", "m6"],
+  },
+  {
+    id: "fc-x-38",
+    deck: "Tools & Pipelines",
+    front: "Build pipeline for TAs?",
+    back: studyBack(
+      "Automate validate → bake → package → upload so ships are repeatable. Humans should not be the only QA gate for imports.",
+      "CI for art tools is as real as CI for gameplay code.",
+      { bookId: "epta", page: 7, pageEnd: 13 },
+    ),
+    tags: ["ci", "m9"],
+  },
+  {
+    id: "fc-x-39",
+    deck: "Unreal",
+    front: "PCG vs hand-placed art?",
+    back: studyBack(
+      "PCG scatters/rules biomes at scale; hand placement for hero beats. Mix them — pure PCG often looks noisy.",
+      "TAs own the rules, budgets, and soft selection tools.",
+    ),
+    tags: ["pcg", "m10"],
+  },
+  {
+    id: "fc-x-40",
+    deck: "Lighting & Look-dev",
+    front: "Look-dev means what?",
+    back: studyBack(
+      "Getting materials + lights + exposure to read the director's intent under game constraints — not just pretty offline renders.",
+      "Calibrate on known grey spheres and reference boards.",
+    ),
+    tags: ["look-dev", "m5"],
+  },
+  {
+    id: "fc-x-41",
+    deck: "VFX",
+    front: "VFX Graph vs Particle System — pick when?",
+    back: studyBack(
+      "VFX Graph for GPU-heavy scalable effects; classic Particle System for simpler or CPU-driven cases. Profile overdraw either way.",
+      "Spectacle without fill-rate honesty drops FPS.",
+    ),
+    tags: ["vfx-graph", "m5"],
+  },
+  {
+    id: "fc-x-42",
+    deck: "Lighting & Look-dev",
+    front: "Post-processing danger for TAs?",
+    back: studyBack(
+      "Bloom/DOF/tonemap can hide material bugs or inflate GPU cost. Tune with a 'neutral' profile and a show profile.",
+      "Art direction owns taste; TAs own budgets and authored volumes.",
+    ),
+    tags: ["post", "m5"],
+  },
+  {
+    id: "fc-x-43",
+    deck: "Design Literacy",
+    front: "Meaningful play in one line?",
+    back: studyBack(
+      "Players' actions create outcomes they can sense and care about — feedback loops that teach the system.",
+      "TA juice (hit flash, sound, camera) makes meaningful play readable.",
+      { bookId: "rop", page: 33, pageEnd: 39 },
+    ),
+    tags: ["design", "m1"],
+  },
+  {
+    id: "fc-x-44",
+    deck: "Design Literacy",
+    front: "Simplicity vs complexity for tools?",
+    back: studyBack(
+      "Start simple so artists ship; add depth as nested advanced folds. Complexity without clarity is noise.",
+      "Playlist thinking: mechanics (and tools) should communicate.",
+      { bookId: "gdp", page: 1, pageEnd: 11 },
+    ),
+    tags: ["design", "tools", "m7"],
+  },
+  {
+    id: "fc-x-45",
+    deck: "Technical Artist",
+    front: "Portfolio craft — what interviewers want?",
+    back: studyBack(
+      "Problem → constraint → approach → proof (metrics/GIF) → what you learned. Not only pretty stills.",
+      "Lead TAs hire people who show debugging and collaboration literacy.",
+    ),
+    tags: ["portfolio", "m12"],
+  },
+  {
+    id: "fc-x-46",
+    deck: "Unreal",
+    front: "Niagara vs Cascade mindset?",
+    back: studyBack(
+      "Niagara is modular/data-oriented with better scaling; Cascade is legacy. Prefer Niagara for new spell FX.",
+      "Still respect overdraw and pooling in either stack.",
+    ),
+    tags: ["niagara", "m7"],
+  },
+  {
+    id: "fc-x-47",
+    deck: "Tools & Pipelines",
+    front: "Procedural generation TA angle?",
+    back: studyBack(
+      "Rules + seeds + art kits + validation. Random alone is not craft — budgets and art direction still apply.",
+      "Dungeon Raider-style proc rooms teach this early.",
+      { bookId: "rop", page: 50, pageEnd: 55 },
+    ),
+    tags: ["procgen", "m10"],
+  },
+  {
+    id: "fc-x-48",
+    deck: "Shaders",
+    front: "Post vs material shader ownership?",
+    back: studyBack(
+      "Materials describe surfaces; post reshapes the whole frame. Mixing them casually breaks look-dev and profiling.",
+      "Decide which layer owns the 'hero look'.",
+    ),
+    tags: ["post", "materials", "m4"],
+  },
 ];
 
 /** Curated textbook cards + unique topic extras (no redundant drill pads). */

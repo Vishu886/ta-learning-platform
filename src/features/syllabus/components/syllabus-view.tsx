@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { BookMarked, BookOpen, Clock3, Map, NotebookPen, UserRound } from "lucide-react";
@@ -15,20 +15,11 @@ export function SyllabusView() {
   const search = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const initialWeek = search.get("week") ?? "week-01";
   const syllabus = useMemo(() => buildSyllabus(), []);
   const [query, setQuery] = useState("");
-  const [activeWeekId, setActiveWeekId] = useState(initialWeek);
-
-  useEffect(() => {
-    const fromUrl = search.get("week");
-    if (fromUrl && fromUrl !== activeWeekId) setActiveWeekId(fromUrl);
-    // Sync from URL only when the query string changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search]);
+  const activeWeekId = search.get("week") ?? "week-01";
 
   const selectWeek = (weekId: string) => {
-    setActiveWeekId(weekId);
     const params = new URLSearchParams(search.toString());
     params.set("week", weekId);
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
