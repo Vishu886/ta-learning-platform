@@ -509,6 +509,24 @@ export const tipsCatalog: (TipTrick & { id: string; topics: string[] })[] = [
       },
     ],
   },
+  {
+    id: "tip-look-dev-rig",
+    topics: ["lookdev", "look-dev", "lighting", "materials", "pbr"],
+    tip: "Lock look-dev under a neutral grey-ball rig + gameplay post chain before approving hero materials.",
+    why: "Materials approved only under a beauty spotlight lie in actual levels — neutral rigs catch energy and roughness mistakes early.",
+    references: [
+      {
+        title: "Essential Programming for the Technical Artist — Look-dev & lighting expectations (pp. 12–13)",
+        type: "book",
+        author: "Chris Roda",
+      },
+      {
+        title: "Holistic Game Development with Unity, 3rd ed. — Shaders & surface response (pp. 13–16)",
+        type: "book",
+        author: "Penny de Byl",
+      },
+    ],
+  },
 ];
 
 export const canonicalReferences: Reference[] = [
