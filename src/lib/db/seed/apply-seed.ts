@@ -1,0 +1,127 @@
+import { DB_VERSION, getDb } from "../db";
+import { settingsRepo } from "../repositories";
+import { buildSeedData, SEED_VERSION } from "./curriculum";
+
+const SEEDED_KEY = "seed.appliedVersion";
+
+export async function isSeedApplied(): Promise<boolean> {
+  const version = await settingsRepo.get<number>(SEEDED_KEY);
+  return typeof version === "number" && version >= 1;
+}
+
+/** Insert any seed records whose IDs are not already present. */
+export async function ensureSeedCompleteness(): Promise<void> {
+  const db = getDb();
+  const seed = buildSeedData();
+
+  const fillMissing = async <T extends { id: string }>(
+    table: { toArray: () => Promise<T[]>; bulkPut: (rows: T[]) => Promise<unknown> },
+    rows: T[],
+  ) => {
+    const existing = await table.toArray();
+    const ids = new Set(existing.map((row) => row.id));
+    const missing = rows.filter((row) => !ids.has(row.id));
+    if (missing.length > 0) {
+      await table.bulkPut(missing);
+    }
+  };
+
+  await fillMissing(db.portfolioItems, seed.portfolioItems);
+  await fillMissing(db.roadmapNodes, seed.roadmapNodes);
+  await fillMissing(db.courses, seed.courses);
+  await fillMissing(db.lessons, seed.lessons);
+  await fillMissing(db.noteFolders, seed.noteFolders);
+  await fillMissing(db.notes, seed.notes);
+  await fillMissing(db.decks, seed.decks);
+  await fillMissing(db.cards, seed.cards);
+  await fillMissing(db.quizzes, seed.quizzes);
+  await fillMissing(db.questions, seed.questions);
+  await fillMissing(db.interviewQuestions, seed.interviewQuestions);
+  await fillMissing(db.challenges, seed.challenges);
+  await fillMissing(db.resources, seed.resources);
+  await fillMissing(db.achievements, seed.achievements);
+  await fillMissing(db.tasks, seed.tasks);
+  await fillMissing(db.goals, seed.goals);
+
+  await settingsRepo.set(SEEDED_KEY, SEED_VERSION);
+}
+
+export async function applySeed(force = false): Promise<void> {
+  const db = getDb();
+  const already = await isSeedApplied();
+  if (already && !force) {
+    await ensureSeedCompleteness();
+    return;
+  }
+
+  const seed = buildSeedData();
+
+  await db.transaction(
+    "rw",
+    [
+      db.settings,
+      db.portfolioItems,
+      db.roadmapNodes,
+      db.courses,
+      db.lessons,
+      db.noteFolders,
+      db.notes,
+      db.decks,
+      db.cards,
+      db.quizzes,
+      db.questions,
+      db.interviewQuestions,
+      db.challenges,
+      db.resources,
+      db.achievements,
+      db.tasks,
+      db.goals,
+    ],
+    async () => {
+      if (force) {
+        await Promise.all([
+          db.portfolioItems.clear(),
+          db.roadmapNodes.clear(),
+          db.courses.clear(),
+          db.lessons.clear(),
+          db.noteFolders.clear(),
+          db.notes.clear(),
+          db.decks.clear(),
+          db.cards.clear(),
+          db.quizzes.clear(),
+          db.questions.clear(),
+          db.interviewQuestions.clear(),
+          db.challenges.clear(),
+          db.resources.clear(),
+          db.achievements.clear(),
+          db.tasks.clear(),
+          db.goals.clear(),
+        ]);
+      }
+
+      await db.portfolioItems.bulkPut(seed.portfolioItems);
+      await db.roadmapNodes.bulkPut(seed.roadmapNodes);
+      await db.courses.bulkPut(seed.courses);
+      await db.lessons.bulkPut(seed.lessons);
+      await db.noteFolders.bulkPut(seed.noteFolders);
+      await db.notes.bulkPut(seed.notes);
+      await db.decks.bulkPut(seed.decks);
+      await db.cards.bulkPut(seed.cards);
+      await db.quizzes.bulkPut(seed.quizzes);
+      await db.questions.bulkPut(seed.questions);
+      await db.interviewQuestions.bulkPut(seed.interviewQuestions);
+      await db.challenges.bulkPut(seed.challenges);
+      await db.resources.bulkPut(seed.resources);
+      await db.achievements.bulkPut(seed.achievements);
+      await db.tasks.bulkPut(seed.tasks);
+      await db.goals.bulkPut(seed.goals);
+
+      await settingsRepo.set(SEEDED_KEY, SEED_VERSION);
+      await settingsRepo.set("seed.appliedAt", new Date().toISOString());
+      await settingsRepo.set("db.schemaVersion", DB_VERSION);
+      await settingsRepo.set("profile.name", "Vishal Thakur");
+      await settingsRepo.set("profile.role", "Technical Artist");
+      await settingsRepo.set("profile.email", "thakurv886@gmail.com");
+    },
+  );
+}
