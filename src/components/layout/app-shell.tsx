@@ -15,10 +15,10 @@ type AppShellProps = {
 
 export function AppShell({ children, title, description }: AppShellProps) {
   return (
-    <div className="flex min-h-screen bg-background">
-      <div className="hidden md:flex">
+    <div className="flex min-h-screen bg-background text-foreground">
+      <aside className="sticky top-0 hidden h-screen shrink-0 md:flex">
         <Sidebar />
-      </div>
+      </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <OfflineBanner />
         <TopBar title={title} description={description} />

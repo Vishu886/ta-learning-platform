@@ -19,7 +19,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
   const { sidebarCollapsed, toggleSidebar } = useUiStore();
 
   return (
-    <aside
+    <div
       className={cn(
         "flex h-full flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground",
         sidebarCollapsed ? "w-[72px]" : "w-64",
@@ -87,7 +87,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
           />
         ))}
       </div>
-    </aside>
+    </div>
   );
 }
 

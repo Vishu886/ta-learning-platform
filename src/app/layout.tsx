@@ -4,6 +4,7 @@ import { SerwistProvider } from "@serwist/turbopack/react";
 import { AppShell } from "@/components/layout/app-shell";
 import { AppProviders } from "@/components/providers/app-providers";
 import { siteConfig } from "@/config/site";
+import "./globals.css";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -66,7 +67,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${manrope.variable} ${syne.variable}`}
+      className={`${manrope.variable} ${syne.variable} dark`}
     >
       <body className="min-h-screen font-sans antialiased">
         <SerwistProvider swUrl={`${basePath}/serwist/sw.js`}>

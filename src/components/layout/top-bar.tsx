@@ -40,8 +40,8 @@ export function TopBar({ title, description }: TopBarProps) {
       </Button>
 
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-sm font-semibold md:text-base">
-          {title ?? siteConfig.name}
+        <h1 className="truncate text-sm font-medium tracking-wide text-muted-foreground md:text-sm">
+          {title ?? siteConfig.shortName}
         </h1>
         {description ? (
           <p className="truncate text-xs text-muted-foreground">{description}</p>
