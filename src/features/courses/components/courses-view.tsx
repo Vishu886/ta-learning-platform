@@ -138,6 +138,20 @@ function CourseDetail({
               <div className="prose prose-invert max-w-none whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
                 {active.content}
               </div>
+              <div className="flex flex-wrap gap-2 border-t pt-4">
+                <Link
+                  href={`/quiz/?id=quiz-${active.id}`}
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                >
+                  Check understanding (quiz)
+                </Link>
+                <Link
+                  href={`/mentor/?lesson=${active.id}`}
+                  className={buttonVariants({ variant: "ghost", size: "sm" })}
+                >
+                  Open in Mentor
+                </Link>
+              </div>
             </>
           ) : (
             <p className="text-sm text-muted-foreground">No lessons in this course.</p>

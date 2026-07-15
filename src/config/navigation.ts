@@ -22,6 +22,7 @@ import {
   Target,
   Timer,
   Trophy,
+  UserRound,
 } from "lucide-react";
 
 export type NavItem = {
@@ -58,15 +59,27 @@ export const mainNav: NavGroup[] = [
         icon: LayoutDashboard,
         description: "Study overview",
       },
-      { title: "Roadmap", href: "/roadmap/", icon: Route, description: "Skill tree" },
+      {
+        title: "Mentor",
+        href: "/mentor/",
+        icon: UserRound,
+        description: "Interactive TA mentor",
+      },
+      { title: "Roadmap", href: "/roadmap/", icon: Route, description: "52-week plan" },
       { title: "Courses", href: "/courses/", icon: GraduationCap, description: "Course viewer" },
       { title: "Learn", href: "/learn/", icon: BookOpen, description: "Timer & tasks" },
+      {
+        title: "Journal",
+        href: "/journal/",
+        icon: NotebookPen,
+        description: "Daily learning journal",
+      },
     ],
   },
   {
     label: "Knowledge",
     items: [
-      { title: "Notes", href: "/notes/", icon: NotebookPen, description: "Knowledge base" },
+      { title: "Notes", href: "/notes/", icon: BookMarked, description: "Knowledge base" },
       { title: "Flashcards", href: "/flashcards/", icon: Brain, description: "Spaced repetition" },
       { title: "Quiz", href: "/quiz/", icon: Target, description: "Practice quizzes" },
     ],
@@ -129,9 +142,11 @@ export const bottomNav: NavItem[] = [
 ];
 
 export const quickNavItems: NavItem[] = [
+  { title: "Open mentor", href: "/mentor/", icon: UserRound },
   { title: "Start studying", href: "/learn/", icon: Flame },
+  { title: "Learning journal", href: "/journal/", icon: NotebookPen },
   { title: "Review flashcards", href: "/flashcards/", icon: Brain },
-  { title: "Open notes", href: "/notes/", icon: NotebookPen },
+  { title: "Open notes", href: "/notes/", icon: BookMarked },
   { title: "View roadmap", href: "/roadmap/", icon: Map },
 ];
 

@@ -2,7 +2,7 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 import Link from "next/link";
-import { ArrowRight, Flame, Timer } from "lucide-react";
+import { ArrowRight, Flame, UserRound } from "lucide-react";
 import { useDatabase } from "@/components/providers/database-provider";
 import { StudyHeatmap } from "@/components/shared/study-heatmap";
 import { Badge } from "@/components/ui/badge";
@@ -91,9 +91,9 @@ export function DashboardView() {
             Track focus time, streaks, topic progress, and what to study next.
           </p>
         </div>
-        <Link href="/learn/" className={cn(buttonVariants(), "gap-2")}>
-          <Timer className="size-4" />
-          Start studying
+        <Link href="/mentor/" className={cn(buttonVariants(), "gap-2")}>
+          <UserRound className="size-4" />
+          Open mentor
         </Link>
       </header>
 

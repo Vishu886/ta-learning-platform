@@ -8,13 +8,16 @@ import type {
   Deck,
   Goal,
   InterviewQuestion,
+  JournalEntry,
   Lesson,
+  MentorProgress,
   Note,
   NoteFolder,
   PortfolioItem,
   Project,
   Question,
   Quiz,
+  QuizAttempt,
   Resource,
   RoadmapNode,
   SettingRecord,
@@ -159,6 +162,9 @@ export const deckRepo = {
 };
 
 export const cardRepo = {
+  async list(): Promise<Card[]> {
+    return notDeleted(await getDb().cards.toArray());
+  },
   async listByDeck(deckId: string): Promise<Card[]> {
     return notDeleted(
       await getDb().cards.where("deckId").equals(deckId).toArray(),
@@ -166,6 +172,9 @@ export const cardRepo = {
   },
   async put(data: Parameters<typeof createEntity<Card>>[0]) {
     return upsertEntity(asTable<Card>(getDb().cards), createEntity<Card>(data));
+  },
+  async update(card: Card) {
+    return upsertEntity(asTable<Card>(getDb().cards), card);
   },
 };
 
@@ -179,6 +188,9 @@ export const quizRepo = {
 };
 
 export const questionRepo = {
+  async list(): Promise<Question[]> {
+    return notDeleted(await getDb().questions.toArray());
+  },
   async listByQuiz(quizId: string): Promise<Question[]> {
     return notDeleted(
       await getDb().questions.where("quizId").equals(quizId).toArray(),
@@ -188,6 +200,25 @@ export const questionRepo = {
     return upsertEntity(
       asTable<Question>(getDb().questions),
       createEntity<Question>(data),
+    );
+  },
+};
+
+export const quizAttemptRepo = {
+  async list(): Promise<QuizAttempt[]> {
+    return notDeleted(await getDb().quizAttempts.toArray()).sort((a, b) =>
+      b.completedAt.localeCompare(a.completedAt),
+    );
+  },
+  async listByQuiz(quizId: string): Promise<QuizAttempt[]> {
+    return notDeleted(
+      await getDb().quizAttempts.where("quizId").equals(quizId).toArray(),
+    );
+  },
+  async put(data: Parameters<typeof createEntity<QuizAttempt>>[0]) {
+    return upsertEntity(
+      asTable<QuizAttempt>(getDb().quizAttempts),
+      createEntity<QuizAttempt>(data),
     );
   },
 };
@@ -202,8 +233,13 @@ export const interviewRepo = {
       createEntity<InterviewQuestion>(data),
     );
   },
+  async update(question: InterviewQuestion) {
+    return upsertEntity(
+      asTable<InterviewQuestion>(getDb().interviewQuestions),
+      question,
+    );
+  },
 };
-
 export const challengeRepo = {
   async list(): Promise<Challenge[]> {
     return notDeleted(await getDb().challenges.toArray());
@@ -287,5 +323,44 @@ export const achievementRepo = {
       asTable<Achievement>(getDb().achievements),
       createEntity<Achievement>(data),
     );
+  },
+};
+
+export const journalRepo = {
+  async list(): Promise<JournalEntry[]> {
+    return notDeleted(await getDb().journalEntries.toArray()).sort((a, b) =>
+      b.date.localeCompare(a.date),
+    );
+  },
+  async put(data: Parameters<typeof createEntity<JournalEntry>>[0]) {
+    return upsertEntity(
+      asTable<JournalEntry>(getDb().journalEntries),
+      createEntity<JournalEntry>(data),
+    );
+  },
+  async update(entry: JournalEntry) {
+    return upsertEntity(asTable<JournalEntry>(getDb().journalEntries), entry);
+  },
+  async remove(id: string) {
+    await softDelete(asTable<JournalEntry>(getDb().journalEntries), id);
+  },
+};
+
+export const mentorProgressRepo = {
+  async list(): Promise<MentorProgress[]> {
+    return notDeleted(await getDb().mentorProgress.toArray());
+  },
+  async getByLesson(lessonId: string): Promise<MentorProgress | undefined> {
+    const rows = await mentorProgressRepo.list();
+    return rows.find((row) => row.lessonId === lessonId);
+  },
+  async put(data: Parameters<typeof createEntity<MentorProgress>>[0]) {
+    return upsertEntity(
+      asTable<MentorProgress>(getDb().mentorProgress),
+      createEntity<MentorProgress>(data),
+    );
+  },
+  async update(row: MentorProgress) {
+    return upsertEntity(asTable<MentorProgress>(getDb().mentorProgress), row);
   },
 };

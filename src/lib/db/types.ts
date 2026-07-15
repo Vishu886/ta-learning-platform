@@ -143,6 +143,7 @@ export type InterviewCategory =
   | "hr"
   | "technical"
   | "unity"
+  | "unreal"
   | "technical_artist"
   | "shader"
   | "coding"
@@ -270,6 +271,35 @@ export type Resource = BaseEntity & {
   notes: string;
 };
 
+export type JournalEntry = BaseEntity & {
+  date: string;
+  focusMinutes: number;
+  topics: string[];
+  lessonOrWeek: string;
+  whatILearned: string;
+  analogy: string;
+  handsOn: string;
+  mistakes: string;
+  profilerNotes: string;
+  interviewDrill: string;
+  confidence: number;
+  tomorrow: string;
+  mood: string;
+  values: Record<string, string | number | string[]>;
+};
+
+export type MentorProgressStatus = "locked" | "available" | "in_progress" | "completed";
+
+export type MentorProgress = BaseEntity & {
+  lessonId: string;
+  status: MentorProgressStatus;
+  quizScore: number | null;
+  weakTags: string[];
+  homeworkDone: boolean;
+  lastAnswer: string;
+  notes: string;
+};
+
 export type DatabaseDump = {
   version: number;
   exportedAt: string;
@@ -299,4 +329,6 @@ export type DatabaseDump = {
   xpEvents: XpEvent[];
   achievements: Achievement[];
   resources: Resource[];
+  journalEntries: JournalEntry[];
+  mentorProgress: MentorProgress[];
 };

@@ -66,19 +66,20 @@ export function HomeView() {
               {siteConfig.author}
             </h1>
             <p className="max-w-xl text-base text-muted-foreground md:text-lg">
-              {siteConfig.tagline} This platform is the second brain behind the craft —
-              portfolio, study tracker, and lifelong curriculum in one installable app.
+              {siteConfig.tagline} Your personal Technical Artist university —
+              mentor lessons, 12-month roadmap, knowledge base, and interview banks
+              all stored offline in IndexedDB.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link href="/portfolio/" className={cn(buttonVariants(), "gap-2")}>
-                View portfolio
+              <Link href="/mentor/" className={cn(buttonVariants(), "gap-2")}>
+                Open mentor
                 <ArrowRight className="size-4" />
               </Link>
               <Link
-                href="/learn/"
+                href="/portfolio/"
                 className={buttonVariants({ variant: "outline" })}
               >
-                Open learning hub
+                View portfolio
               </Link>
             </div>
           </div>

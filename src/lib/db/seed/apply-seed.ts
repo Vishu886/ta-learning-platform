@@ -38,10 +38,13 @@ export async function ensureSeedCompleteness(): Promise<void> {
   await fillMissing(db.questions, seed.questions);
   await fillMissing(db.interviewQuestions, seed.interviewQuestions);
   await fillMissing(db.challenges, seed.challenges);
+  await fillMissing(db.projects, seed.projects);
   await fillMissing(db.resources, seed.resources);
   await fillMissing(db.achievements, seed.achievements);
   await fillMissing(db.tasks, seed.tasks);
   await fillMissing(db.goals, seed.goals);
+  await fillMissing(db.journalEntries, seed.journalEntries);
+  await fillMissing(db.mentorProgress, seed.mentorProgress);
 
   await settingsRepo.set(SEEDED_KEY, SEED_VERSION);
 }
@@ -72,10 +75,13 @@ export async function applySeed(force = false): Promise<void> {
       db.questions,
       db.interviewQuestions,
       db.challenges,
+      db.projects,
       db.resources,
       db.achievements,
       db.tasks,
       db.goals,
+      db.journalEntries,
+      db.mentorProgress,
     ],
     async () => {
       if (force) {
@@ -92,10 +98,13 @@ export async function applySeed(force = false): Promise<void> {
           db.questions.clear(),
           db.interviewQuestions.clear(),
           db.challenges.clear(),
+          db.projects.clear(),
           db.resources.clear(),
           db.achievements.clear(),
           db.tasks.clear(),
           db.goals.clear(),
+          db.journalEntries.clear(),
+          db.mentorProgress.clear(),
         ]);
       }
 
@@ -111,10 +120,13 @@ export async function applySeed(force = false): Promise<void> {
       await db.questions.bulkPut(seed.questions);
       await db.interviewQuestions.bulkPut(seed.interviewQuestions);
       await db.challenges.bulkPut(seed.challenges);
+      await db.projects.bulkPut(seed.projects);
       await db.resources.bulkPut(seed.resources);
       await db.achievements.bulkPut(seed.achievements);
       await db.tasks.bulkPut(seed.tasks);
       await db.goals.bulkPut(seed.goals);
+      await db.journalEntries.bulkPut(seed.journalEntries);
+      await db.mentorProgress.bulkPut(seed.mentorProgress);
 
       await settingsRepo.set(SEEDED_KEY, SEED_VERSION);
       await settingsRepo.set("seed.appliedAt", new Date().toISOString());
@@ -122,6 +134,12 @@ export async function applySeed(force = false): Promise<void> {
       await settingsRepo.set("profile.name", "Vishal Thakur");
       await settingsRepo.set("profile.role", "Technical Artist");
       await settingsRepo.set("profile.email", "thakurv886@gmail.com");
+      await settingsRepo.set("mentor.mode", "lesson");
+      await settingsRepo.set("mentor.currentLessonId", mentorLessonsDefaultId(seed));
     },
   );
+}
+
+function mentorLessonsDefaultId(seed: ReturnType<typeof buildSeedData>): string {
+  return seed.lessons.find((l) => l.courseId === "course-mentor-path")?.id ?? "lesson-fundamentals";
 }

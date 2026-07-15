@@ -31,6 +31,8 @@ export async function exportDatabase(): Promise<DatabaseDump> {
     xpEvents,
     achievements,
     resources,
+    journalEntries,
+    mentorProgress,
   ] = await Promise.all([
     db.settings.toArray(),
     db.portfolioItems.toArray(),
@@ -58,6 +60,8 @@ export async function exportDatabase(): Promise<DatabaseDump> {
     db.xpEvents.toArray(),
     db.achievements.toArray(),
     db.resources.toArray(),
+    db.journalEntries.toArray(),
+    db.mentorProgress.toArray(),
   ]);
 
   return {
@@ -89,6 +93,8 @@ export async function exportDatabase(): Promise<DatabaseDump> {
     xpEvents,
     achievements,
     resources,
+    journalEntries,
+    mentorProgress,
   };
 }
 
@@ -128,6 +134,8 @@ export async function importDatabase(dump: DatabaseDump): Promise<void> {
     await db.xpEvents.bulkPut(dump.xpEvents ?? []);
     await db.achievements.bulkPut(dump.achievements ?? []);
     await db.resources.bulkPut(dump.resources ?? []);
+    await db.journalEntries.bulkPut(dump.journalEntries ?? []);
+    await db.mentorProgress.bulkPut(dump.mentorProgress ?? []);
   });
 }
 

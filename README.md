@@ -1,38 +1,37 @@
 # TA Learning Platform
 
-Offline-first Technical Artist learning platform — portfolio, knowledge base, study tracker, and career dashboard. Built as an installable PWA with all data stored locally in IndexedDB.
+Offline-first Technical Artist learning platform — personal mentor, 12-month curriculum, knowledge base, flashcards, quizzes, interview banks, and portfolio tracking. Built as an installable PWA with all data stored locally in IndexedDB.
 
-**Live site:** `https://<username>.github.io/ta-learning-platform/`
+**Live site:** https://vishu886.github.io/ta-learning-platform/
 
-## Features (roadmap)
+## What is seeded
 
-- Portfolio & public pages
-- Learning hub with roadmap, courses, and study timer
-- Knowledge base with markdown, tags, and backlinks
-- Flashcards (SM-2 spaced repetition) and quizzes
-- Interview prep and engine-specific challenges
-- Project kanban, goals, calendar, analytics, achievements
-- Fully offline PWA, deployable free on GitHub Pages
+On first load (and via Settings → restore seed), IndexedDB receives:
+
+- **52-week / 12-month roadmap** (~3h/day) with objectives, topics, resources, exercises, mini projects, portfolio pieces, revision days, interview prompts
+- **Mentor courses + lessons** for every curriculum pillar (Fundamentals → Interview Prep) with Explanation / Analogy / Game example / Mini project / Homework / Quiz / Interview / Mistakes / Tips
+- **Build 20 Projects** guided course + matching Challenges
+- **Knowledge base notes** (Beginner → Advanced) plus Learning Journal template
+- **Quiz banks** per lesson + pillar reviews
+- **Interview banks** (Unity / Unreal / TA / Shader / Coding / HR / Behavioral + expansions)
+- **Flashcard decks** (hundreds across Technical Artist, Unity, Shaders, Unreal, Optimization)
+- Goals, daily mentor tasks, and milestone achievements
+
+## Personal Mentor
+
+Open **Mentor** (`/mentor/`) for:
+
+- Mentor rules and recommended next lesson
+- Section-by-section lesson player with check-understanding prompts
+- Mark complete → linked quiz attempt (weak tags feed the mentor dashboard)
+- Progress summary + links into Roadmap / Courses / Flashcards / Interview / Notes
 
 ## Tech stack
 
-- Next.js (static export) · React · TypeScript
+- Next.js static export · React · TypeScript
 - Tailwind CSS · shadcn/ui
-- IndexedDB (Dexie.js) · PWA (Serwist / Turbopack)
-- GitHub Pages via GitHub Actions
-
-## Progressive Web App
-
-- Service worker precaches the app shell (Serwist)
-- Web app manifest at `/manifest.webmanifest`
-- Install prompt on supported browsers
-- Offline fallback page at `/~offline`
-- Local IndexedDB continues to work fully offline
-
-Install tips:
-- **Chrome / Edge:** install icon in the address bar after first visit on HTTPS or localhost
-- **iPhone / iPad:** Share → Add to Home Screen
-- **Desktop:** use the Install app banner when shown
+- IndexedDB (Dexie.js) · PWA (Serwist)
+- GitHub Pages via GitHub Actions (`basePath`: `/ta-learning-platform`)
 
 ## Development
 
@@ -41,11 +40,9 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000/ta-learning-platform](http://localhost:3000/ta-learning-platform) (basePath applies in production; local may vary by Next config).
 
-Service worker registration is most reliable after a production build (`npm run build`) served over HTTPS or localhost.
-
-On first load the app creates an IndexedDB database (`ta-learning-platform`) and seeds a Technical Artist curriculum. Use **Settings** to export/import JSON backups or restore seed content.
+Use **Settings** to export/import JSON backups or force-restore seed (`SEED_VERSION` bumps fill missing IDs via `ensureSeedCompleteness`).
 
 ## Production build
 
@@ -53,25 +50,16 @@ On first load the app creates an IndexedDB database (`ta-learning-platform`) and
 npm run build
 ```
 
-Static files are exported to `out/`. In production, the app is served under `/ta-learning-platform` (GitHub Pages base path).
-
-## Deploy to GitHub Pages
-
-1. Create a GitHub repository named `ta-learning-platform`.
-2. Push this project to the `main` branch.
-3. In repository **Settings → Pages**, set source to **GitHub Actions**.
-4. Push to `main` — the workflow in `.github/workflows/deploy.yml` builds and deploys automatically.
+Static files export to `out/` and deploy under `/ta-learning-platform`.
 
 ## Project structure
 
 ```
 src/
-  app/           # Route pages (static shells)
-  components/    # UI, layout, shared
-  config/        # Site config, navigation
-  features/      # Domain modules (added per phase)
-  lib/           # Utilities, DB, sync
-  stores/        # Ephemeral UI state (Zustand)
+  app/                 # Routes (including /mentor)
+  features/            # Mentor, courses, notes, flashcards, quiz, interview…
+  lib/curriculum/      # Source curriculum banks
+  lib/db/seed/         # IndexedDB seed modules composed into SEED_VERSION
 ```
 
 ## License

@@ -107,7 +107,9 @@ function RoadmapNodeRow({
               <Badge variant="outline">{statusLabel(node.status)}</Badge>
               {node.locked ? <Badge variant="outline">Locked</Badge> : null}
             </div>
-            <p className="text-sm text-muted-foreground">{node.description}</p>
+            <p className="line-clamp-4 whitespace-pre-wrap text-sm text-muted-foreground">
+              {node.description}
+            </p>
             <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
               <span>~{node.estimatedHours}h</span>
               {depTitles.length > 0 ? (
@@ -197,8 +199,9 @@ export function RoadmapView() {
           Learning roadmap
         </h2>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Expand branches, respect dependencies, and advance status as you ship work.
-          Estimated hours and difficulty guide sequencing.
+          12-month / 52-week Technical Artist plan (~3h/day). Expand months for weekly
+          objectives, resources, tips, and portfolio targets. Domain tracks sit below
+          for skill-tree glancing.
         </p>
       </header>
 

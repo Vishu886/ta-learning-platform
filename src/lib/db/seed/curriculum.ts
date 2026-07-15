@@ -1,3 +1,13 @@
+import {
+  buildFlashcardBank,
+  buildInterviewBank,
+  journalTemplate,
+  knowledgeNotes,
+  lessons as mentorLessons,
+  projects as curriculumProjects,
+  tipsCatalog,
+  yearRoadmap,
+} from "@/lib/curriculum";
 import { createEntity } from "../repository";
 import type {
   Achievement,
@@ -5,12 +15,17 @@ import type {
   Challenge,
   Course,
   Deck,
+  Difficulty,
   Goal,
+  InterviewCategory,
   InterviewQuestion,
+  JournalEntry,
   Lesson,
+  MentorProgress,
   Note,
   NoteFolder,
   PortfolioItem,
+  Project,
   Question,
   Quiz,
   Resource,
@@ -20,7 +35,51 @@ import type {
 
 const due = () => new Date().toISOString();
 
-export const SEED_VERSION = 1;
+/** Bump when seed content gains new IDs so soft-fill runs for existing installs. */
+export const SEED_VERSION = 3;
+
+function slug(input: string): string {
+  return input
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function formatTipsMarkdown(
+  tips: { tip: string; why: string; references: { title: string; url?: string; author?: string; type: string }[] }[],
+): string {
+  if (!tips.length) return "";
+  const lines = ["## Tips & Tricks", ""];
+  for (const tip of tips) {
+    lines.push(`### ${tip.tip}`);
+    lines.push("");
+    lines.push(`**Why:** ${tip.why}`);
+    lines.push("");
+    if (tip.references.length) {
+      lines.push("**References:**");
+      for (const ref of tip.references) {
+        const link = ref.url ? `[${ref.title}](${ref.url})` : ref.title;
+        const author = ref.author ? ` — ${ref.author}` : "";
+        lines.push(`- ${link}${author} (${ref.type})`);
+      }
+      lines.push("");
+    }
+  }
+  return lines.join("\n");
+}
+
+function formatRefsMarkdown(
+  refs: { title: string; url?: string; author?: string; type: string }[],
+): string {
+  if (!refs.length) return "";
+  const lines = ["## References", ""];
+  for (const ref of refs) {
+    const link = ref.url ? `[${ref.title}](${ref.url})` : ref.title;
+    const author = ref.author ? ` — ${ref.author}` : "";
+    lines.push(`- ${link}${author} (${ref.type})`);
+  }
+  return `${lines.join("\n")}\n`;
+}
 
 export function buildSeedData() {
   const portfolioItems: PortfolioItem[] = [
@@ -81,12 +140,95 @@ export function buildSeedData() {
       featured: false,
       sortOrder: 2,
     }),
+    createEntity({
+      id: "portfolio-dungeon-raider",
+      title: "Dungeon Raider 2D",
+      summary: "Early portfolio vertical slice — tilemap dungeon loop with juice.",
+      description:
+        "Project-based course starter: readable silhouettes, tilemap authoring, and feedback polish.",
+      category: "Game Slice",
+      skills: ["Unity", "2D", "Tilemap", "VFX"],
+      lessonsLearned: [
+        "Ship a short polished loop before sprawling content",
+        "Document PPU and sorting rules for 2D pipelines",
+      ],
+      imageUrls: [],
+      videoUrls: [],
+      githubUrl: null,
+      liveUrl: null,
+      featured: false,
+      sortOrder: 3,
+    }),
   ];
 
-  const roadmapNodes: RoadmapNode[] = [
+  // Year roadmap → month parents + 52 week nodes
+  const roadmapNodes: RoadmapNode[] = [];
+  for (let month = 1; month <= 12; month++) {
+    const monthWeeks = yearRoadmap.filter((w) => w.month === month);
+    const hours = monthWeeks.reduce((sum, w) => sum + w.estimatedHours, 0);
+    roadmapNodes.push(
+      createEntity({
+        id: `road-month-${String(month).padStart(2, "0")}`,
+        title: `Month ${month}`,
+        description: `${monthWeeks.length} weeks · ~${hours}h at 3h/day focus`,
+        parentId: null,
+        dependsOn: month > 1 ? [`road-month-${String(month - 1).padStart(2, "0")}`] : [],
+        status: month === 1 ? "in_progress" : "not_started",
+        estimatedHours: hours,
+        difficulty: (monthWeeks[0]?.difficulty ?? "beginner") as Difficulty,
+        resourceIds: [],
+        projectIds: [],
+        sortOrder: month - 1,
+      }),
+    );
+  }
+
+  for (const week of yearRoadmap) {
+    const tips = formatTipsMarkdown(week.tipsAndTricks);
+    const refs = formatRefsMarkdown(week.references);
+    const resourceLines = week.resources
+      .map((r) => `- ${r.url ? `[${r.title}](${r.url})` : r.title} (${r.type})`)
+      .join("\n");
+    roadmapNodes.push(
+      createEntity({
+        id: week.id,
+        title: `W${String(week.week).padStart(2, "0")}: ${week.title}`,
+        description: [
+          `**Outcome:** ${week.expectedOutcome}`,
+          "",
+          `**Objectives:** ${week.objectives.join("; ")}`,
+          "",
+          `**Topics:** ${week.topics.join(", ")}`,
+          "",
+          `**Mini project:** ${week.miniProject}`,
+          "",
+          `**Portfolio:** ${week.portfolioPiece}`,
+          "",
+          `**Revision:** ${week.revisionDay}`,
+          "",
+          "**Resources:**",
+          resourceLines,
+          "",
+          tips,
+          refs,
+        ].join("\n"),
+        parentId: `road-month-${String(week.month).padStart(2, "0")}`,
+        dependsOn: [],
+        status: week.week === 1 ? "in_progress" : "not_started",
+        estimatedHours: week.estimatedHours,
+        difficulty: week.difficulty,
+        resourceIds: [],
+        projectIds: [],
+        sortOrder: week.week,
+      }),
+    );
+  }
+
+  // Domain tracks (legacy nodes — keep for skill tree glance)
+  const domainTracks: RoadmapNode[] = [
     createEntity({
       id: "road-foundations",
-      title: "Technical Artist Foundations",
+      title: "Track: TA Foundations",
       description: "Core pipelines, engines, and art-tech collaboration.",
       parentId: null,
       dependsOn: [],
@@ -95,11 +237,11 @@ export function buildSeedData() {
       difficulty: "beginner",
       resourceIds: [],
       projectIds: [],
-      sortOrder: 0,
+      sortOrder: 100,
     }),
     createEntity({
       id: "road-shaders",
-      title: "Real-time Shaders",
+      title: "Track: Real-time Shaders",
       description: "Shader Graph, HLSL basics, PBR, stylized look-dev.",
       parentId: "road-foundations",
       dependsOn: ["road-foundations"],
@@ -108,11 +250,11 @@ export function buildSeedData() {
       difficulty: "intermediate",
       resourceIds: [],
       projectIds: [],
-      sortOrder: 1,
+      sortOrder: 101,
     }),
     createEntity({
       id: "road-vfx",
-      title: "Real-time VFX",
+      title: "Track: Real-time VFX",
       description: "Particle systems, trails, GPU events, and optimization.",
       parentId: "road-foundations",
       dependsOn: ["road-shaders"],
@@ -121,11 +263,11 @@ export function buildSeedData() {
       difficulty: "intermediate",
       resourceIds: [],
       projectIds: [],
-      sortOrder: 2,
+      sortOrder: 102,
     }),
     createEntity({
       id: "road-unity",
-      title: "Unity Technical Art",
+      title: "Track: Unity Technical Art",
       description: "URP/HDRP, tooling, asset pipelines, and editor scripts.",
       parentId: null,
       dependsOn: ["road-foundations"],
@@ -134,11 +276,11 @@ export function buildSeedData() {
       difficulty: "intermediate",
       resourceIds: [],
       projectIds: [],
-      sortOrder: 3,
+      sortOrder: 103,
     }),
     createEntity({
       id: "road-houdini",
-      title: "Houdini for Games",
+      title: "Track: Houdini for Games",
       description: "Procedural modeling, PDG, and engine export workflows.",
       parentId: null,
       dependsOn: ["road-foundations"],
@@ -147,11 +289,11 @@ export function buildSeedData() {
       difficulty: "advanced",
       resourceIds: [],
       projectIds: [],
-      sortOrder: 4,
+      sortOrder: 104,
     }),
     createEntity({
       id: "road-unreal",
-      title: "Unreal Technical Art",
+      title: "Track: Unreal Technical Art",
       description: "Materials, Niagara, Blueprint helpers, and Nanite workflows.",
       parentId: null,
       dependsOn: ["road-shaders"],
@@ -160,289 +302,405 @@ export function buildSeedData() {
       difficulty: "advanced",
       resourceIds: [],
       projectIds: [],
-      sortOrder: 5,
+      sortOrder: 105,
     }),
   ];
+  roadmapNodes.push(...domainTracks);
 
   const courses: Course[] = [
     createEntity({
-      id: "course-shader-fundamentals",
-      title: "Shader Fundamentals for Technical Artists",
-      description: "From UV space to lighting models in Unity Shader Graph.",
-      category: "Shaders",
+      id: "course-mentor-path",
+      title: "TA Mentor Path (24 Lessons)",
+      description:
+        "Interactive mentor curriculum — fundamentals through interview prep with quizzes, homework, and industry tips.",
+      category: "Mentor",
       difficulty: "beginner",
-      estimatedHours: 12,
+      estimatedHours: Math.round(
+        mentorLessons.reduce((sum, l) => sum + l.estimatedMinutes, 0) / 60,
+      ),
       sortOrder: 0,
     }),
     createEntity({
-      id: "course-unity-pipelines",
-      title: "Unity Art Pipelines",
-      description: "Import settings, LODs, materials, and tooling for shipping content.",
-      category: "Unity",
+      id: "course-project-path",
+      title: "20 Portfolio Projects",
+      description:
+        "Progressive project course from Dungeon Raider 2D through advanced TA systems.",
+      category: "Projects",
       difficulty: "intermediate",
-      estimatedHours: 16,
+      estimatedHours: 120,
       sortOrder: 1,
     }),
   ];
 
-  const lessons: Lesson[] = [
-    createEntity({
-      id: "lesson-uv-coordinates",
-      courseId: "course-shader-fundamentals",
-      title: "UV Coordinates & Texture Sampling",
-      content:
-        "## UV Space\n\nUnderstand how meshes map into 0–1 UV space and how `SAMPLE_TEXTURE2D` works.",
-      completed: false,
-      sortOrder: 0,
-    }),
-    createEntity({
-      id: "lesson-lambert-pbr",
-      courseId: "course-shader-fundamentals",
-      title: "Lambert vs PBR Lighting",
-      content:
-        "## Lighting Models\n\nCompare diffuse Lambert with metallic-roughness PBR terms.",
-      completed: false,
-      sortOrder: 1,
-    }),
-    createEntity({
-      id: "lesson-import-settings",
-      courseId: "course-unity-pipelines",
-      title: "Model Import Settings",
-      content:
-        "## Import Pipeline\n\nNormals, tangents, mesh compression, and read/write settings.",
-      completed: false,
-      sortOrder: 0,
-    }),
-  ];
+  const lessons: Lesson[] = mentorLessons.map((lesson, index) => {
+    const quizBlock = lesson.quiz
+      .map(
+        (q, i) =>
+          `**Q${i + 1}.** ${q.q}\n- ${q.options.map((o) => (o === q.answer ? `**${o}**` : o)).join(" · ")}\n  _${q.explain}_`,
+      )
+      .join("\n\n");
+    const content = [
+      `# ${lesson.title}`,
+      "",
+      `> Topic: ${lesson.topicPath} · ~${lesson.estimatedMinutes} minutes`,
+      "",
+      `## Explanation`,
+      "",
+      lesson.explanation,
+      "",
+      `## Visual analogy`,
+      "",
+      lesson.analogy,
+      "",
+      `## Real game example`,
+      "",
+      lesson.gameExample,
+      "",
+      `## Mini project`,
+      "",
+      lesson.miniProject,
+      "",
+      `## Homework`,
+      "",
+      ...lesson.homework.map((h) => `- ${h}`),
+      "",
+      `## Quiz`,
+      "",
+      quizBlock,
+      "",
+      `## Interview questions`,
+      "",
+      ...lesson.interviewQs.map((q) => `- ${q}`),
+      "",
+      `## Common mistakes`,
+      "",
+      ...lesson.commonMistakes.map((m) => `- ${m}`),
+      "",
+      `## Industry tips`,
+      "",
+      ...lesson.industryTips.map((t) => `- ${t}`),
+      "",
+      formatTipsMarkdown(lesson.tipsAndTricks),
+      formatRefsMarkdown(lesson.references),
+    ].join("\n");
 
+    return createEntity({
+      id: lesson.id,
+      courseId: "course-mentor-path",
+      title: lesson.title,
+      content,
+      completed: false,
+      sortOrder: index,
+    });
+  });
+
+  // Project briefs also appear as course lessons (guidance, not full code dumps)
+  for (const project of curriculumProjects) {
+    lessons.push(
+      createEntity({
+        id: `lesson-${project.id}`,
+        courseId: "course-project-path",
+        title: `${project.order}. ${project.title}`,
+        content: [
+          `# ${project.title}`,
+          "",
+          `**Introduces:** ${project.conceptIntroduced}`,
+          "",
+          `**Difficulty:** ${project.difficulty}`,
+          "",
+          project.brief,
+          "",
+          `## Steps`,
+          "",
+          ...project.steps.map((s, i) => `${i + 1}. ${s}`),
+          "",
+          `## Portfolio criteria`,
+          "",
+          ...project.portfolioCriteria.map((c) => `- ${c}`),
+          "",
+          formatTipsMarkdown(project.tipsAndTricks),
+          formatRefsMarkdown(project.references),
+        ].join("\n"),
+        completed: false,
+        sortOrder: project.order,
+      }),
+    );
+  }
+
+  const folderNames = [
+    "Unity",
+    "Unreal",
+    "Rendering",
+    "Shader Graph",
+    "HLSL",
+    "Houdini",
+    "Python",
+    "C#",
+    "Optimization",
+    "Interview",
+    "Portfolio",
+    "Resources",
+    "Notes",
+    ...knowledgeNotes.map((n) => n.folder),
+  ];
+  const uniqueFolders = [...new Set(folderNames)];
   const noteFolders: NoteFolder[] = [
     createEntity({
-      id: "folder-shaders",
-      name: "Shaders",
+      id: "folder-kb-root",
+      name: "Knowledge Base",
       parentId: null,
       sortOrder: 0,
     }),
     createEntity({
-      id: "folder-unity",
-      name: "Unity",
-      parentId: null,
-      sortOrder: 1,
+      id: "folder-tips",
+      name: "Tips & Tricks",
+      parentId: "folder-kb-root",
+      sortOrder: 98,
+    }),
+    createEntity({
+      id: "folder-notes",
+      name: "Notes",
+      parentId: "folder-kb-root",
+      sortOrder: 99,
     }),
   ];
+  uniqueFolders
+    .filter((name) => name !== "Notes")
+    .forEach((name, i) => {
+      noteFolders.push(
+        createEntity({
+          id: `folder-${slug(name)}`,
+          name,
+          parentId: "folder-kb-root",
+          sortOrder: i + 1,
+        }),
+      );
+    });
 
-  const notes: Note[] = [
+  const notes: Note[] = knowledgeNotes.map((note) =>
     createEntity({
-      id: "note-shader-graph-tips",
-      title: "Shader Graph Tips",
-      body: `# Shader Graph Tips
+      id: note.id,
+      title: note.title,
+      body: [
+        `# ${note.title}`,
+        "",
+        `> Folder: ${note.folder}`,
+        "",
+        `## Beginner`,
+        "",
+        note.beginner,
+        "",
+        `## Intermediate`,
+        "",
+        note.intermediate,
+        "",
+        `## Advanced`,
+        "",
+        note.advanced,
+        "",
+        `## Diagram`,
+        "",
+        "```",
+        note.diagram,
+        "```",
+        "",
+        `## Examples`,
+        "",
+        ...note.examples.map((e) => `- ${e}`),
+        "",
+        `## Interview questions`,
+        "",
+        ...note.interviewQuestions.map((q) => `- ${q}`),
+        "",
+        formatTipsMarkdown(note.tipsAndTricks),
+        formatRefsMarkdown(note.references),
+      ].join("\n"),
+      folderId: `folder-${slug(note.folder)}`,
+      tags: note.tags,
+      pinned: note.tags.includes("fundamentals") || note.title === "Rendering Pipeline",
+    }),
+  );
 
-- Prefer **UV0** unless you need lightmaps.
-- Cache expensive nodes into subgraphs.
-- See also: [[PBR Checklist]]
+  // Tips index as notes
+  for (const tip of tipsCatalog) {
+    notes.push(
+      createEntity({
+        id: `note-${tip.id}`,
+        title: tip.tip.slice(0, 80),
+        body: [
+          `# Tip`,
+          "",
+          tip.tip,
+          "",
+          `## Why`,
+          "",
+          tip.why,
+          "",
+          formatRefsMarkdown(tip.references),
+          "",
+          `**Topics:** ${tip.topics.join(", ")}`,
+        ].join("\n"),
+        folderId: "folder-tips",
+        tags: ["tips", ...tip.topics.slice(0, 4)],
+        pinned: false,
+      }),
+    );
+  }
 
-\`\`\`hlsl
-half4 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
-\`\`\`
-`,
-      folderId: "folder-shaders",
-      tags: ["shaders", "unity"],
+  notes.push(
+    createEntity({
+      id: "note-learning-journal-template",
+      title: journalTemplate.title,
+      body: [
+        `# ${journalTemplate.title}`,
+        "",
+        journalTemplate.description,
+        "",
+        ...journalTemplate.fields.flatMap((field) => [
+          `## ${field.label}`,
+          "",
+          field.helper ? `_${field.helper}_` : "",
+          field.placeholder ? `> ${field.placeholder}` : "",
+          "",
+        ]),
+        "## Reflection prompts",
+        "",
+        ...journalTemplate.reflectionPrompts.map((p) => `- ${p}`),
+      ]
+        .filter((line) => line !== undefined)
+        .join("\n"),
+      folderId: "folder-notes",
+      tags: ["journal", "template", "mentor"],
       pinned: true,
     }),
-    createEntity({
-      id: "note-pbr-checklist",
-      title: "PBR Checklist",
-      body: `# PBR Checklist
+  );
 
-1. Albedo is albedo (no lighting baked in)
-2. Roughness maps are grayscale and calibrated
-3. Normal maps are tangent-space unless intentional
+  notes.push(
+    createEntity({
+      id: "note-mentor-rules",
+      title: "Personal Mentor Rules",
+      body: `# Personal Senior TA Mentor Rules
+
+1. Teach beginner → professional. Never skip fundamentals.
+2. Every lesson: Explanation → Analogy → Game example → Mini project → Homework → Quiz → Interview → Mistakes → Tips.
+3. Follow the curriculum order on the 12-month roadmap.
+4. ~3h/day, weekly objectives, Friday revision.
+5. After each lesson: mark complete, take the quiz, log a journal entry.
 `,
-      folderId: "folder-shaders",
-      tags: ["shaders", "texturing"],
-      pinned: false,
+      folderId: "folder-notes",
+      tags: ["mentor", "rules"],
+      pinned: true,
     }),
-  ];
+  );
 
-  const decks: Deck[] = [
+  const flashBank = buildFlashcardBank();
+  const deckTitles = [...new Set(flashBank.map((c) => c.deck))];
+  const decks: Deck[] = deckTitles.map((title) =>
     createEntity({
-      id: "deck-shaders",
-      title: "Shaders 101",
-      description: "Core shader terminology for interviews and production.",
-      tags: ["shaders"],
+      id: `deck-${slug(title)}`,
+      title,
+      description: `Spaced-repetition deck: ${title}`,
+      tags: [slug(title)],
     }),
-    createEntity({
-      id: "deck-unity-ta",
-      title: "Unity Technical Art",
-      description: "Pipeline and tooling flashcards.",
-      tags: ["unity", "pipeline"],
-    }),
-  ];
+  );
 
-  const cards: Card[] = [
+  const cards: Card[] = flashBank.map((card) =>
     createEntity({
-      id: "card-albedo",
-      deckId: "deck-shaders",
-      front: "What should an albedo / base color map contain?",
-      back: "Only diffuse surface color — no lighting, AO, or specular highlights.",
-      tags: ["pbr"],
+      id: card.id,
+      deckId: `deck-${slug(card.deck)}`,
+      front: card.front,
+      back: card.back,
+      tags: card.tags,
       bookmarked: false,
       interval: 0,
       easeFactor: 2.5,
       repetitions: 0,
       dueDate: due(),
     }),
-    createEntity({
-      id: "card-normal-map",
-      deckId: "deck-shaders",
-      front: "What do normal maps encode?",
-      back: "Perturbed surface normals (usually tangent-space RGB).",
-      tags: ["texturing"],
-      bookmarked: false,
-      interval: 0,
-      easeFactor: 2.5,
-      repetitions: 0,
-      dueDate: due(),
-    }),
-    createEntity({
-      id: "card-lod",
-      deckId: "deck-unity-ta",
-      front: "What problem do LODs solve?",
-      back: "They reduce GPU cost at distance by swapping lower-detail meshes.",
-      tags: ["optimization"],
-      bookmarked: false,
-      interval: 0,
-      easeFactor: 2.5,
-      repetitions: 0,
-      dueDate: due(),
-    }),
-  ];
+  );
 
-  const quizzes: Quiz[] = [
+  const quizzes: Quiz[] = mentorLessons.map((lesson) =>
     createEntity({
-      id: "quiz-shader-basics",
-      title: "Shader Basics",
-      description: "Quick check on real-time shading concepts.",
-      tags: ["shaders"],
+      id: `quiz-${lesson.id}`,
+      title: `Quiz: ${lesson.title}`,
+      description: `Mentor check for ${lesson.topicPath}`,
+      tags: [slug(lesson.topicPath.split("/")[0] ?? "ta")],
     }),
-  ];
+  );
 
-  const questions: Question[] = [
-    createEntity({
-      id: "q-pbr-albedo",
-      quizId: "quiz-shader-basics",
-      type: "multiple_choice",
-      prompt: "Which map should NOT include baked lighting?",
-      options: ["Albedo", "Lightmap", "Emission", "Shadow Mask"],
-      correctAnswer: "Albedo",
-      explanation: "Albedo / base color is lighting-free surface color.",
-      imageUrl: null,
-      codeLanguage: null,
-      tags: ["pbr"],
-    }),
-    createEntity({
-      id: "q-true-normal",
-      quizId: "quiz-shader-basics",
-      type: "true_false",
-      prompt: "Tangent-space normal maps are the default for most game assets.",
-      options: ["True", "False"],
-      correctAnswer: "True",
-      explanation: "Object-space normals are rarer and less reusable across poses.",
-      imageUrl: null,
-      codeLanguage: null,
-      tags: ["normals"],
-    }),
-  ];
+  const questions: Question[] = [];
+  for (const lesson of mentorLessons) {
+    lesson.quiz.forEach((q, qi) => {
+      questions.push(
+        createEntity({
+          id: `q-${lesson.id}-${qi + 1}`,
+          quizId: `quiz-${lesson.id}`,
+          type: "multiple_choice",
+          prompt: q.q,
+          options: q.options,
+          correctAnswer: q.answer,
+          explanation: q.explain,
+          imageUrl: null,
+          codeLanguage: null,
+          tags: [slug(lesson.topicPath.split("/")[0] ?? "ta")],
+        }),
+      );
+    });
+  }
 
-  const interviewQuestions: InterviewQuestion[] = [
+  const interviewQuestions: InterviewQuestion[] = buildInterviewBank().map((item) =>
     createEntity({
-      id: "iq-ta-day",
-      category: "technical_artist",
-      prompt: "Describe a day-to-day technical artist workflow on a game team.",
-      sampleAnswer:
-        "Bridge art and engineering: tooling, shaders, pipelines, reviews, and performance budgets.",
+      id: item.id,
+      category: item.category as InterviewCategory,
+      prompt: item.prompt,
+      sampleAnswer: item.sampleAnswer,
       yourAnswer: "",
       confidence: 1,
-      tags: ["career"],
+      tags: item.tags,
     }),
-    createEntity({
-      id: "iq-shader-graph",
-      category: "shader",
-      prompt: "When would you write HLSL instead of using Shader Graph?",
-      sampleAnswer:
-        "Complex loops, custom lighting models, or when Graph maintainability / performance suffers.",
-      yourAnswer: "",
-      confidence: 1,
-      tags: ["shaders"],
-    }),
-    createEntity({
-      id: "iq-unity-urp",
-      category: "unity",
-      prompt: "How do you diagnose a suddenly expensive frame in Unity URP?",
-      sampleAnswer:
-        "Profiler + Frame Debugger + GPU Capture; check overdraw, batches, shadows, and post.",
-      yourAnswer: "",
-      confidence: 1,
-      tags: ["unity", "perf"],
-    }),
-    createEntity({
-      id: "iq-behavioral",
-      category: "behavioral",
-      prompt: "Tell me about a time you resolved an art-vs-engineering conflict.",
-      sampleAnswer:
-        "Framed shared goals, prototyped options, measured cost, and shipped a compromise.",
-      yourAnswer: "",
-      confidence: 1,
-      tags: ["soft-skills"],
-    }),
-  ];
+  );
 
-  const challenges: Challenge[] = [
+  const challenges: Challenge[] = curriculumProjects.map((project) =>
     createEntity({
-      id: "chal-dissolving",
-      type: "shader",
-      title: "Noise Dissolve Shader",
-      prompt: "Build a dissolve effect with edge glow using Shader Graph or HLSL.",
-      difficulty: "intermediate",
-      tags: ["shaders", "vfx"],
-      solutionNotes: "",
+      id: `chal-${project.id}`,
+      type:
+        project.title.toLowerCase().includes("unreal") ||
+        project.title.toLowerCase().includes("niagara") ||
+        project.title.toLowerCase().includes("pcg")
+          ? "unreal"
+          : project.title.toLowerCase().includes("houdini")
+            ? "houdini"
+            : project.conceptIntroduced.toLowerCase().includes("shader")
+              ? "shader"
+              : project.difficulty.includes("beginner")
+                ? "unity"
+                : "unity",
+      title: project.title,
+      prompt: `${project.brief}\n\nSteps:\n${project.steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}`,
+      difficulty: (project.difficulty.includes("advanced")
+        ? "advanced"
+        : project.difficulty.includes("expert")
+          ? "expert"
+          : project.difficulty.includes("intermediate")
+            ? "intermediate"
+            : "beginner") as Difficulty,
+      tags: [slug(project.conceptIntroduced).split("-").slice(0, 3).join("-")],
+      solutionNotes: formatTipsMarkdown(project.tipsAndTricks),
     }),
+  );
+
+  const projects: Project[] = curriculumProjects.map((project) =>
     createEntity({
-      id: "chal-toon",
-      type: "unity",
-      title: "Stylized Toon Character Material",
-      prompt: "Create a toon shading look with rim light for a stylized character.",
-      difficulty: "intermediate",
-      tags: ["unity", "lookdev"],
-      solutionNotes: "",
+      id: project.id,
+      title: project.title,
+      description: project.brief,
+      status: project.order === 1 ? "in_progress" : "backlog",
+      priority: project.order <= 3 ? "high" : project.order <= 10 ? "medium" : "low",
+      labels: [project.difficulty, slug(project.conceptIntroduced).split("-")[0] ?? "ta"],
+      progress: 0,
+      deadline: null,
     }),
-    createEntity({
-      id: "chal-houdini-scatter",
-      type: "houdini",
-      title: "Procedural Scatter Tool",
-      prompt: "Scatter props with density masks and export a HDA-friendly game kit.",
-      difficulty: "advanced",
-      tags: ["houdini"],
-      solutionNotes: "",
-    }),
-    createEntity({
-      id: "chal-niagara",
-      type: "unreal",
-      title: "Niagara Impact Burst",
-      prompt: "Build a Niagara impact VFX with GPU sprites and parameterized intensity.",
-      difficulty: "intermediate",
-      tags: ["unreal", "niagara"],
-      solutionNotes: "",
-    }),
-    createEntity({
-      id: "chal-coding-aabb",
-      type: "coding",
-      title: "AABB Overlap Utility",
-      prompt: "Write a function that returns true if two axis-aligned boxes overlap.",
-      difficulty: "beginner",
-      tags: ["coding", "math"],
-      solutionNotes: "",
-    }),
-  ];
+  );
 
   const resources: Resource[] = [
     createEntity({
@@ -463,7 +721,74 @@ half4 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
       read: false,
       notes: "",
     }),
+    createEntity({
+      id: "res-learnopengl",
+      title: "LearnOpenGL",
+      url: "https://learnopengl.com/",
+      type: "tutorial",
+      tags: ["graphics", "fundamentals"],
+      read: false,
+      notes: "",
+    }),
+    createEntity({
+      id: "res-unreal-docs",
+      title: "Unreal Engine Documentation",
+      url: "https://dev.epicgames.com/documentation/unreal-engine/",
+      type: "documentation",
+      tags: ["unreal"],
+      read: false,
+      notes: "",
+    }),
+    createEntity({
+      id: "res-renderdoc",
+      title: "RenderDoc",
+      url: "https://renderdoc.org/",
+      type: "tool",
+      tags: ["profiling"],
+      read: false,
+      notes: "",
+    }),
+    createEntity({
+      id: "res-houdini-games",
+      title: "SideFX — Houdini for Games",
+      url: "https://www.sidefx.com/docs/houdini/games/index.html",
+      type: "documentation",
+      tags: ["houdini"],
+      read: false,
+      notes: "",
+    }),
+    createEntity({
+      id: "res-gpu-gems",
+      title: "GPU Gems (NVIDIA archive)",
+      url: "https://developer.nvidia.com/gpugems/gpugems/contributors",
+      type: "book",
+      tags: ["gpu", "classic"],
+      read: false,
+      notes: "",
+    }),
+    ...tipsCatalog.flatMap((tip): Resource[] =>
+      tip.references
+        .filter((r): r is typeof r & { url: string } => Boolean(r.url))
+        .map((r) =>
+          createEntity<Resource>({
+            id: `res-${tip.id}-${slug(r.title)}`.slice(0, 120),
+            title: r.title,
+            url: r.url,
+            type: r.type,
+            tags: tip.topics.slice(0, 3),
+            read: false,
+            notes: tip.tip,
+          }),
+        ),
+    ),
   ];
+
+  // Deduplicate resources by URL
+  const resourceByUrl = new Map<string, Resource>();
+  for (const res of resources) {
+    if (!resourceByUrl.has(res.url)) resourceByUrl.set(res.url, res);
+  }
+  const uniqueResources = [...resourceByUrl.values()];
 
   const achievements: Achievement[] = [
     createEntity({
@@ -487,6 +812,20 @@ half4 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
       description: "Maintain a 7-day study streak.",
       unlockedAt: null,
     }),
+    createEntity({
+      id: "ach-mentor-5",
+      code: "mentor_lessons_5",
+      title: "Mentor Initiate",
+      description: "Complete 5 mentor lessons.",
+      unlockedAt: null,
+    }),
+    createEntity({
+      id: "ach-journal-7",
+      code: "journal_7",
+      title: "Reflective Craftsperson",
+      description: "Write 7 learning journal entries.",
+      unlockedAt: null,
+    }),
   ];
 
   const tasks: Task[] = [
@@ -505,6 +844,24 @@ half4 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
       description: "Clear today's spaced-repetition queue.",
       recurrence: "daily",
       dueDate: new Date().toISOString().slice(0, 10),
+      completed: false,
+      completedAt: null,
+    }),
+    createEntity({
+      id: "task-daily-journal",
+      title: "Write a learning journal entry",
+      description: "Capture what you learned, measured, and will do tomorrow.",
+      recurrence: "daily",
+      dueDate: new Date().toISOString().slice(0, 10),
+      completed: false,
+      completedAt: null,
+    }),
+    createEntity({
+      id: "task-weekly-mentor",
+      title: "Finish one mentor lesson + quiz",
+      description: "Open Mentor mode and complete the next lesson.",
+      recurrence: "weekly",
+      dueDate: null,
       completed: false,
       completedAt: null,
     }),
@@ -532,21 +889,21 @@ half4 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
     createEntity({
       id: "goal-daily-focus",
       title: "Daily focus target",
-      description: "Minutes of deliberate practice today.",
+      description: "Minutes of deliberate practice today (~3h roadmap pace).",
       period: "daily",
-      target: 60,
+      target: 180,
       current: 0,
       unit: "minutes",
       completed: false,
     }),
     createEntity({
       id: "goal-weekly-topics",
-      title: "Weekly topics completed",
-      description: "Roadmap nodes finished this week.",
+      title: "Weekly roadmap week",
+      description: "Complete the current week node on the 52-week plan.",
       period: "weekly",
-      target: 2,
+      target: 1,
       current: 0,
-      unit: "topics",
+      unit: "weeks",
       completed: false,
     }),
     createEntity({
@@ -554,12 +911,26 @@ half4 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
       title: "Monthly study hours",
       description: "Cumulative focus hours this month.",
       period: "monthly",
-      target: 20,
+      target: 60,
       current: 0,
       unit: "hours",
       completed: false,
     }),
   ];
+
+  const journalEntries: JournalEntry[] = [];
+  const mentorProgress: MentorProgress[] = mentorLessons.map((lesson, index) =>
+    createEntity({
+      id: `mp-${lesson.id}`,
+      lessonId: lesson.id,
+      status: index === 0 ? "available" : "locked",
+      quizScore: null,
+      weakTags: [],
+      homeworkDone: false,
+      lastAnswer: "",
+      notes: "",
+    }),
+  );
 
   return {
     portfolioItems,
@@ -574,9 +945,12 @@ half4 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
     questions,
     interviewQuestions,
     challenges,
-    resources,
+    projects,
+    resources: uniqueResources,
     achievements,
     tasks,
     goals,
+    journalEntries,
+    mentorProgress,
   };
 }

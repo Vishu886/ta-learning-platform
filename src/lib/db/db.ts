@@ -10,7 +10,9 @@ import type {
   Deck,
   Goal,
   InterviewQuestion,
+  JournalEntry,
   Lesson,
+  MentorProgress,
   MockSession,
   Note,
   NoteFolder,
@@ -30,7 +32,7 @@ import type {
 } from "./types";
 
 export const DB_NAME = "ta-learning-platform";
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 export class TaDatabase extends Dexie {
   settings!: EntityTable<SettingRecord, "key">;
@@ -60,11 +62,13 @@ export class TaDatabase extends Dexie {
   xpEvents!: EntityTable<XpEvent, "id">;
   achievements!: EntityTable<Achievement, "id">;
   resources!: EntityTable<Resource, "id">;
+  journalEntries!: EntityTable<JournalEntry, "id">;
+  mentorProgress!: EntityTable<MentorProgress, "id">;
 
   constructor() {
     super(DB_NAME);
 
-    this.version(DB_VERSION).stores({
+    this.version(1).stores({
       settings: "key, updatedAt",
       portfolioItems: "id, category, featured, updatedAt, deletedAt, sortOrder",
       roadmapNodes: "id, parentId, status, updatedAt, deletedAt, sortOrder",
@@ -92,6 +96,11 @@ export class TaDatabase extends Dexie {
       xpEvents: "id, source, createdAt, updatedAt, deletedAt",
       achievements: "id, code, unlockedAt, updatedAt, deletedAt",
       resources: "id, type, read, updatedAt, deletedAt, *tags",
+    });
+
+    this.version(2).stores({
+      journalEntries: "id, date, updatedAt, deletedAt",
+      mentorProgress: "id, lessonId, status, updatedAt, deletedAt",
     });
   }
 }
