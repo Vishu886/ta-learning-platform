@@ -5,9 +5,9 @@ export const siteConfig = {
     "Technical Artist learning platform — portfolio, knowledge base, study tracker, and career dashboard.",
   author: "Vishal Thakur",
   role: "Technical Artist",
-  tagline: "Real-time environments, shaders, and game-ready craft.",
+  tagline: "Shaders, real-time craft, and a lifelong Technical Artist lab.",
   about:
-    "I specialize in real-time environments, game-ready 3D assets, shaders, and VFX. My focus is bridging art and engineering — look-dev, pipelines, tooling, and performance — so creative ideas survive into shipped players.",
+    "I specialize in real-time environments, game-ready assets, shaders, and VFX — bridging art and engineering so look-dev, pipelines, and performance survive into shipped players.",
   location: "India",
   url: "https://github.io/ta-learning-platform",
   email: "thakurv886@gmail.com",

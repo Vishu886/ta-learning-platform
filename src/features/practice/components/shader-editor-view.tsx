@@ -230,15 +230,15 @@ export function ShaderEditorView() {
             <span>/</span>
             <span>Shader Lab</span>
           </div>
-          <h1 className="font-display text-3xl tracking-tight">Shader Lab</h1>
+          <h1 className="font-display text-3xl tracking-tight md:text-[2.5rem]">Shader Lab</h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
             Live GLSL fragment practice. Click any function to load a demo.
-            Helpers = Book of Shaders shaping / SDF / noise library. Pair with{" "}
+            Helpers inject Book of Shaders shaping / SDF / noise. Pair with{" "}
             <a
               href="https://thebookofshaders.com/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-teal-400 hover:underline"
+              className="inline-flex items-center gap-1 text-signal hover:underline"
             >
               The Book of Shaders
               <ExternalLink className="size-3" />
@@ -306,7 +306,7 @@ export function ShaderEditorView() {
             value={source}
             onChange={(event) => persist(event.target.value)}
             spellCheck={false}
-            className="min-h-[24rem] flex-1 resize-y font-mono text-xs leading-relaxed md:text-sm"
+            className="min-h-[24rem] flex-1 resize-y border-border/70 bg-card/40 font-mono text-xs leading-relaxed md:text-sm"
           />
           {error ? (
             <pre className="overflow-auto border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive whitespace-pre-wrap">
@@ -331,15 +331,15 @@ export function ShaderEditorView() {
           </p>
           <div
             ref={wrapRef}
-            className="relative min-h-[24rem] flex-1 overflow-hidden border border-border bg-black"
+            className="relative min-h-[24rem] flex-1 overflow-hidden border border-border/70 bg-black"
           >
             <canvas ref={canvasRef} className="absolute inset-0 size-full" />
           </div>
         </section>
 
-        <aside className="flex max-h-[42rem] flex-col gap-3 border border-border/80 bg-card/20 p-3 xl:max-h-none">
+        <aside className="flex max-h-[42rem] flex-col gap-3 border border-border/70 bg-card/30 p-3 xl:max-h-none">
           <div className="flex items-center gap-2 text-sm font-medium">
-            <BookOpen className="size-4 text-teal-400" />
+            <BookOpen className="size-4 text-signal" />
             Function Library
             <Badge variant="outline" className="ml-auto">
               {shaderFunctions.length}
@@ -385,7 +385,7 @@ export function ShaderEditorView() {
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <code className="text-xs text-teal-300">{fn.name}</code>
+                  <code className="text-xs text-signal">{fn.name}</code>
                   <span className="text-[10px] tracking-wide text-muted-foreground uppercase">
                     {fn.category}
                   </span>

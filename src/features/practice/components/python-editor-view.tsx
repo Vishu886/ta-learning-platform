@@ -100,7 +100,7 @@ export function PythonEditorView() {
             <span>/</span>
             <span>Python Lab</span>
           </div>
-          <h1 className="font-display text-3xl tracking-tight">Python Lab</h1>
+          <h1 className="font-display text-3xl tracking-tight md:text-[2.5rem]">Python Lab</h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
             Browser Python for Technical Artist glue scripts — naming, JSON,
             regex, budgets. Powered by Pyodide (WASM). Offline after the runtime
