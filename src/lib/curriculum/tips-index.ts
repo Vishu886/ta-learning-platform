@@ -530,7 +530,7 @@ export const tipsCatalog: (TipTrick & { id: string; topics: string[] })[] = [
   {
     id: "tip-book-of-shaders",
     topics: ["shaders", "hlsl", "shader-graph", "glsl", "fragment", "noise", "fundamentals"],
-    tip: "Before hunting URP include stacks, spend evenings in The Book of Shaders — hello world → shaping → color → shapes → patterns → noise.",
+    tip: "Before hunting URP include stacks, spend evenings in The Book of Shaders — then rebuild the idea live in Practice Labs → Shader Lab (and pair Python drills in Python Lab).",
     why: "Fragment math becomes muscle memory; Graph/HLSL stop feeling like black boxes when interviews ask ‘explain a dissolve’.",
     references: [
       {
