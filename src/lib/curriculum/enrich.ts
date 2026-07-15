@@ -1,3 +1,4 @@
+import { bookCiteToReference, furtherReadingForMonth } from "./book-library";
 import { figureForNoteId } from "./diagrams";
 import { primersForTopics } from "./topic-chapters";
 import { refsForTopics, tipsForTopics } from "./tips-index";
@@ -176,11 +177,12 @@ export function enrichWeek(week: WeekPlanInput): WeekPlan {
     return match ? { ...r, url: match.url } : { ...r, ...(bank[0] ?? {}) };
   });
   const resources = mergeRefs(withUrls, resourcesForTopics([...week.topics, week.title]));
+  const bookRefs = furtherReadingForMonth(week.month).map(bookCiteToReference);
   return {
     ...week,
     resources,
     tipsAndTricks: mergeTips(week.tipsAndTricks, tipsForTopics(topicKey)),
-    references: mergeRefs(week.references, refsForTopics(topicKey)),
+    references: mergeRefs(week.references, [...refsForTopics(topicKey), ...bookRefs]),
   };
 }
 

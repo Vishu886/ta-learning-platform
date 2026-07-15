@@ -98,6 +98,7 @@ export function SyllabusView() {
             <div className="space-y-1 text-xs text-muted-foreground">
               <p>{syllabus.appendix.mentorLessons.length} mentor lessons</p>
               <p>{syllabus.appendix.notes.length} knowledge notes</p>
+              <p>{syllabus.appendix.books.length} study-shelf books</p>
               <Link
                 href={withBasePath("/mentor/")}
                 className="inline-block underline-offset-2 hover:underline"
@@ -111,6 +112,25 @@ export function SyllabusView() {
               >
                 Open Notes →
               </Link>
+              <br />
+              <Link
+                href={withBasePath("/roadmap/")}
+                className="inline-block underline-offset-2 hover:underline"
+              >
+                Open Roadmap →
+              </Link>
+            </div>
+            <div className="space-y-2 pt-3">
+              <p className="px-1 text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
+                Study shelf
+              </p>
+              {syllabus.appendix.books.map(({ book, focusPages }) => (
+                <div key={book.id} className="rounded-lg border px-3 py-2 text-[11px] leading-relaxed">
+                  <p className="font-medium text-foreground/90">{book.shortCite}</p>
+                  <p className="text-muted-foreground">{book.author}</p>
+                  <p className="mt-1 text-muted-foreground">Focus: {focusPages}</p>
+                </div>
+              ))}
             </div>
             <div className="flex flex-wrap gap-1 pt-2">
               {syllabus.appendix.notes.slice(0, 8).map((n) => (

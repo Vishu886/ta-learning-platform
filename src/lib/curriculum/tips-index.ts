@@ -452,6 +452,63 @@ export const tipsCatalog: (TipTrick & { id: string; topics: string[] })[] = [
       },
     ],
   },
+  {
+    id: "tip-ta-rule-one",
+    topics: ["python", "csharp", "editor", "automation", "pipeline", "tools"],
+    tip: "TA Rule #1: if a task repeats more than twice, script it — after checking time ROI.",
+    why: "Guerrilla MVP scripts beat heroic manual labor; avoid gold-plating one-offs.",
+    references: [
+      {
+        title: "Essential Programming for the Technical Artist — Rule #1 & MVP (pp. 5–6)",
+        type: "book",
+        author: "Chris Roda",
+      },
+    ],
+  },
+  {
+    id: "tip-meaningful-play-vfx",
+    topics: ["vfx", "design", "systems", "portfolio", "juice"],
+    tip: "Make action→outcome discernable: VFX/UI should answer ‘did that work?’ in one glance.",
+    why: "Meaningful play needs clear outcomes players can integrate into strategy.",
+    references: [
+      {
+        title: "Rules of Play — Meaningful Play (pp. 33–39)",
+        type: "book",
+        author: "Katie Salen & Eric Zimmerman",
+      },
+    ],
+  },
+  {
+    id: "tip-power-of-two",
+    topics: ["texture", "mip", "assets", "mobile", "memory"],
+    tip: "Default textures to power-of-two with mips unless you have a deliberate exception.",
+    why: "GPU mip chains and many mobile paths stay friendlier on PoT sizes.",
+    references: [
+      {
+        title: "Holistic Game Development with Unity, 3rd ed. — Power of Two (p. 63)",
+        type: "book",
+        author: "Penny de Byl",
+      },
+    ],
+  },
+  {
+    id: "tip-simplicity-systems",
+    topics: ["procgen", "houdini", "pcg", "design", "tools"],
+    tip: "Prefer a few elegant procgen knobs over a 40-slider punishment panel.",
+    why: "Simple rules can still birth deep possibility — complexity should be earned.",
+    references: [
+      {
+        title: "The Game Designer’s Playlist — From Simplicity, The Universe (pp. 1–11)",
+        type: "book",
+        author: "Zack Hiwiller",
+      },
+      {
+        title: "Rules of Play — Games as Emergent Systems",
+        type: "book",
+        author: "Katie Salen & Eric Zimmerman",
+      },
+    ],
+  },
 ];
 
 export const canonicalReferences: Reference[] = [
@@ -481,6 +538,26 @@ export const canonicalReferences: Reference[] = [
     title: "GPU Gems (NVIDIA)",
     url: "https://developer.nvidia.com/gpugems/gpugems/contributors",
     type: "book",
+  },
+  {
+    title: "Essential Programming for the Technical Artist — Chris Roda (2024)",
+    type: "book",
+    author: "Chris Roda",
+  },
+  {
+    title: "Holistic Game Development with Unity (3rd ed.) — Penny de Byl",
+    type: "book",
+    author: "Penny de Byl",
+  },
+  {
+    title: "Rules of Play — Katie Salen & Eric Zimmerman",
+    type: "book",
+    author: "Katie Salen & Eric Zimmerman",
+  },
+  {
+    title: "The Game Designer’s Playlist — Zack Hiwiller",
+    type: "book",
+    author: "Zack Hiwiller",
   },
   {
     title: "RenderDoc",

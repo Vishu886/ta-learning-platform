@@ -28,3 +28,11 @@ export { curriculumFigures, figuresForTopics, figureForNoteId } from "./diagrams
 export { buildWeekChapter, weekChapterToMarkdown, buildAllWeekChapters } from "./reading-materials";
 export { buildSyllabus, getChapterByWeekId } from "./syllabus";
 export { topicPrimers, primersForTopics } from "./topic-chapters";
+export {
+  STUDY_BOOKS,
+  cite,
+  formatBookCite,
+  furtherReadingForMonth,
+  furtherReadingForWeek,
+  syllabusBibliography,
+} from "./book-library";

@@ -2,6 +2,7 @@ import { yearRoadmap } from "./year-roadmap";
 import { lessons } from "./lessons";
 import { knowledgeNotes } from "./knowledge-notes";
 import { buildWeekChapter, type WeekChapter } from "./reading-materials";
+import { STUDY_BOOKS, syllabusBibliography, type StudyBook } from "./book-library";
 
 export type SyllabusMonth = {
   month: number;
@@ -17,6 +18,10 @@ export type SyllabusToc = {
   appendix: {
     mentorLessons: Array<{ id: string; title: string; topicPath: string; minutes: number }>;
     notes: Array<{ id: string; title: string; folder: string }>;
+    books: Array<{
+      book: StudyBook;
+      focusPages: string;
+    }>;
   };
 };
 
@@ -36,7 +41,7 @@ export function buildSyllabus(): SyllabusToc {
   return {
     title: "Technical Artist Study Book",
     subtitle:
-      "12-part year syllabus · 52 chapters · read like a textbook, practise like production",
+      "12-part year syllabus · 52 chapters · teen-clear teaching, TA-depth level-ups · cite book + page",
     months,
     appendix: {
       mentorLessons: lessons.map((l) => ({
@@ -50,6 +55,7 @@ export function buildSyllabus(): SyllabusToc {
         title: n.title,
         folder: n.folder,
       })),
+      books: syllabusBibliography(),
     },
   };
 }
@@ -58,3 +64,5 @@ export function getChapterByWeekId(weekId: string): WeekChapter | undefined {
   const week = yearRoadmap.find((w) => w.id === weekId);
   return week ? buildWeekChapter(week) : undefined;
 }
+
+export { STUDY_BOOKS };

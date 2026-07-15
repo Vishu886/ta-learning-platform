@@ -167,6 +167,41 @@ export function BookChapterView({
         </div>
       </section>
 
+      {chapter.furtherReading.length > 0 ? (
+        <section className="space-y-3 border-t pt-6">
+          <h4 className="text-xs tracking-[0.16em] text-muted-foreground uppercase">
+            Further reading (book + pages)
+          </h4>
+          <p className="text-xs text-muted-foreground">
+            Paraphrase into your own notes — don’t paste long copyrighted passages. Prefer Holistic
+            3rd edition when it overlaps older Unity survey PDFs.
+          </p>
+          <ul className="space-y-2 text-sm text-muted-foreground">
+            {chapter.furtherReading.map((c) => {
+              const pages =
+                c.pageEnd && c.pageEnd !== c.page
+                  ? `pp. ${c.page}–${c.pageEnd}`
+                  : `p. ${c.page}`;
+              return (
+                <li key={`${c.bookId}-${c.page}-${c.note}`} className="rounded-lg border p-3">
+                  <p className="font-medium text-foreground/90">
+                    {c.bookId === "epta"
+                      ? "Essential Programming for the Technical Artist"
+                      : c.bookId === "hgd3"
+                        ? "Holistic Game Development with Unity, 3rd ed."
+                        : c.bookId === "rop"
+                          ? "Rules of Play"
+                          : "The Game Designer’s Playlist"}{" "}
+                    ({pages})
+                  </p>
+                  <p className="mt-1">{c.note}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
       <TipsAndReferences tips={chapter.tipsAndTricks} references={chapter.references} />
     </article>
   );

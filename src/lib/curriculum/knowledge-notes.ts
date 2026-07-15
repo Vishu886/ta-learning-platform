@@ -6,12 +6,14 @@ const knowledgeNotesRaw: KnowledgeNoteInput[] = [
     id: "kn-rendering-pipeline",
     folder: "Rendering",
     title: "Rendering Pipeline",
-    beginner: `The **rendering pipeline** turns scene data (meshes, materials, lights, camera) into pixels on screen. At a high level: the CPU prepares draw commands → the GPU transforms vertices → rasterizes triangles into fragments → shades pixels → writes to a framebuffer.
+    beginner: `Imagine turning a 3D Lego set + stickers + lights into a finished photo — that’s the **rendering pipeline**. CPU prepares draw commands → GPU transforms vertices → rasterizes triangles → shades pixels → framebuffer.
 
-In games you care about two clocks: **CPU time** preparing work, and **GPU time** executing it. A Technical Artist learns the pipeline so they can predict why something is slow, broken, or visually wrong.`,
-    intermediate: `Modern engines split work into stages: **culling** (frustum/occlusion), **shadow maps**, **opaque G-buffer or forward shading**, **transparent sorting**, **post-process**. URP typically uses a **forward(+)** or deferred optional path; HDRP leans **deferred** for opaque.
+**Why TAs care.** Two clocks matter: CPU prep time and GPU execute time. Slow either one and FPS dies.
 
-Key TA levers: reduce **draw calls** (batching/instancing/SRP Batcher), reduce **overdraw** (especially transparent VFX), reduce **shader ALU / texture samples**, and keep **bandwidth** sane (format, resolution, MSAA).`,
+In games you care about two clocks: **CPU time** preparing work, and **GPU time** executing it. A Technical Artist learns the pipeline so they can predict why something is slow, broken, or visually wrong. Holistic describes the engine’s Graphics manager spinning inside a main loop with physics/input siblings *(Holistic Game Development with Unity, 3rd ed., pp. 17–18)*.`,
+    intermediate: `Modern engines split work into stages: **culling**, **shadow maps**, **opaque G-buffer or forward shading**, **transparent sorting**, **post-process**. URP typically uses a **forward(+)** path; HDRP leans **deferred** for opaque.
+
+Key TA levers: reduce **draw calls** (batching/instancing/SRP Batcher), reduce **overdraw** (especially transparent VFX), reduce **shader ALU / texture samples**, and keep **bandwidth** sane (format, resolution, MSAA). Optimization cousins in Holistic include poly reduction, backface culling, and LODs *(Holistic Game Development with Unity, 3rd ed., pp. 137–140)*.`,
     advanced: `Know your target's **RB** / Render Graph (Unity) or RDG (Unreal): passes declare resources, the graph culls unused work. Custom passes insert before/after opaque or post. Parallelism matters: Async Compute can overlap with graphics on consoles; watch resource hazards.
 
 When debugging: Frame Debugger / RenderDoc / PIX / NSight — identify unexpected passes, redundant resolves, and bandwidth spikes from large RTs.`,
@@ -67,8 +69,12 @@ When debugging: Frame Debugger / RenderDoc / PIX / NSight — identify unexpecte
     id: "kn-draw-calls",
     folder: "Optimization",
     title: "Draw Calls",
-    beginner: `A **draw call** is one 'please draw this mesh with this state' request to the GPU. Too many draw calls overload the CPU/driver. Same mesh+material repeated is cheaper if batched or instanced.`,
-    intermediate: `State changes (material, shader pass, textures) cause **SetPass** costs. Unity: Static Batching, Dynamic Batching (limited), GPU Instancing, SRP Batcher. Unreal: ISMs/HISMs, merge actors carefully, auto-instancing.`,
+    beginner: `Imagine a passport stamp line. A **draw call** is one “please draw this mesh with this state” request. Too many unique stamps (materials) and the line (CPU/driver) dies — even if triangles are cheap.
+
+Same mesh+material repeated is cheaper if batched or instanced. Artists often create unique materials without realizing they bought a new stamp each time.`,
+    intermediate: `State changes (material, shader pass, textures) cause **SetPass** costs. Unity: Static Batching, Dynamic Batching (limited), GPU Instancing, SRP Batcher. Unreal: ISMs/HISMs, merge actors carefully, auto-instancing.
+
+Atlases and shared textures are content-side batching helpers *(Holistic Game Development with Unity, 3rd ed., pp. 153–157)*. Scripting Rule #1 from Roda applies: if you fix the same unique-material mess twice, automate the audit *(Essential Programming for the Technical Artist, p. 5)*.`,
     advanced: `Measure **batches** vs raw draw calls. SRP Batcher cares about compatible shader variants and CBUFFER layouts. Breaking batching via unique materials per object is a classic art-pipeline failure.`,
     diagram: `Many unique materials → many SetPass → high CPU cost`,
     interviewQuestions: [
@@ -103,8 +109,10 @@ When debugging: Frame Debugger / RenderDoc / PIX / NSight — identify unexpecte
     id: "kn-meshes",
     folder: "Assets",
     title: "Meshes",
-    beginner: `A **mesh** stores vertices (position, normal, UV, color, bone weights) and indices for triangles. LODs are lower-detail variants swapped by distance to save GPU cost.`,
-    intermediate: `Author clean topology for deformation; reserve UV1 for lightmaps (no overlaps, good packing). Soft vs hard edges split vertices (normal seams). Skinned meshes cost extra CPU/GPU skinning.`,
+    beginner: `Imagine wire LEGO instructions: a **mesh** stores vertices (position, normal, UV, color, bone weights) and triangle indices. LODs are simpler brick versions swapped by distance.
+
+**Why TAs care.** Wrong pivots break sockets; overlapping UV1 burns lightmaps; hard edges split verts and inflate counts. Holistic defines mesh polycount as a real cost knob *(Holistic Game Development with Unity, 3rd ed., ~Ch. 1–2; polygons/normals pp. 91–94)*.`,
+    intermediate: `Author clean topology for deformation; reserve UV1 for lightmaps (no overlaps, good packing). Soft vs hard edges split vertices (normal seams). Skinned meshes cost extra CPU/GPU skinning. UV mapping sticks images onto corners *(Holistic Game Development with Unity, 3rd ed., pp. 13–14)*. LOD swaps are a classic optimize-game-space lever *(pp. 138–140)*.`,
     advanced: `Vertex compression, meshlets/Nanite (UE5), and impostors. Nanite changes the LOD conversation for static geo; still avoid over-triangulating animated characters. Watch 16-bit vs 32-bit index buffers.`,
     diagram: `Vertex Buffer + Index Buffer → Input Assembler`,
     interviewQuestions: [
@@ -409,8 +417,10 @@ When debugging: Frame Debugger / RenderDoc / PIX / NSight — identify unexpecte
     id: "kn-python",
     folder: "Pipeline",
     title: "Python",
-    beginner: `**Python** is the language of DCC pipelines (Maya, Blender, Houdini, Substance). TAs automate exports, validate assets, and generate reports.`,
-    intermediate: `Write CLI tools with argparse, JSON reports, and exit codes for CI. Prefer clear logs over clever one-liners. Virtualenvs / uv / pip lockfiles matter on shared machines.`,
+    beginner: `Imagine Lego instructions that auto-sort your bricks. **Python** is the language of DCC pipelines (Maya, Blender, Houdini, Substance). TAs automate exports, validate assets, and generate reports.
+
+Roda teaches Python as the artist-friendly production language and frames TA coding as guerrilla MVP vs tools-team craft *(Essential Programming for the Technical Artist, pp. 5–7, 19)*.`,
+    intermediate: `Write CLI tools with argparse, JSON reports, and exit codes for CI. Prefer clear logs over clever one-liners. File/JSON processing is pipeline oxygen *(Essential Programming for the Technical Artist, pp. 303–311)*. Regex saves naming chaos *(pp. 464–482)*. Virtualenvs / uv / pip lockfiles matter on shared machines.`,
     advanced: `Qt UIs for artists, farm submission, USD stage ops, and unittesting validators. Keep tools idempotent and path-agnostic.`,
     diagram: `DCC Scene → Python Validator → JSON Report → CI / Importer`,
     interviewQuestions: [
@@ -427,8 +437,10 @@ When debugging: Frame Debugger / RenderDoc / PIX / NSight — identify unexpecte
     id: "kn-csharp",
     folder: "Pipeline",
     title: "C#",
-    beginner: `**C#** drives Unity gameplay and Editor tools. TAs write EditorWindows, AssetPostprocessors, and small runtime helpers (VFX spawners, material controllers).`,
-    intermediate: `Know MonoBehaviour lifecycle, ScriptableObjects for data, \`AssetDatabase\` APIs, and \`SerializedObject\` for undo-safe inspectors. Prefer Editor folders for editor-only code.`,
+    beginner: `Imagine remote controls for Unity’s kitchen. **C#** drives Unity gameplay and Editor tools. TAs write EditorWindows, AssetPostprocessors, and small runtime helpers (VFX spawners, material controllers).
+
+Holistic’s scripting primer (logic, functions, variables, objects) is the on-ramp *(Holistic Game Development with Unity, 3rd ed., pp. 27–57)*. Roda lists C# beside Python and HLSL as part of the TA language map *(Essential Programming for the Technical Artist, pp. 18–21)*.`,
+    intermediate: `Know MonoBehaviour lifecycle, ScriptableObjects for data, \`AssetDatabase\` APIs, and \`SerializedObject\` for undo-safe inspectors. Prefer Editor folders for editor-only code. Ask what/who/where/when before shipping any artist-facing tool *(Essential Programming for the Technical Artist, pp. 5–6)*.`,
     advanced: `Burst/Jobs for heavy processing, incremental importers, Source Generators rarely, and test EditMode. Avoid Editor code in players — use asmdef boundaries.`,
     diagram: `Editor Script → AssetDatabase → Import / Rename / Report`,
     interviewQuestions: [

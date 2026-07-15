@@ -38,7 +38,7 @@ import type {
 const due = () => new Date().toISOString();
 
 /** Bump when seed content gains new IDs so soft-fill runs for existing installs. */
-export const SEED_VERSION = 4;
+export const SEED_VERSION = 5;
 
 function slug(input: string): string {
   return input

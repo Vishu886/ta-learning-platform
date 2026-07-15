@@ -1,3 +1,9 @@
+import {
+  bookCiteToReference,
+  formatBookCite,
+  furtherReadingForWeek,
+  type BookPageCite,
+} from "./book-library";
 import { figuresForTopics, type CurriculumFigure } from "./diagrams";
 import { lessons } from "./lessons";
 import { knowledgeNotes } from "./knowledge-notes";
@@ -6,7 +12,7 @@ import {
   synthesizeTopicReading,
   type TopicPrimer,
 } from "./topic-chapters";
-import type { WeekPlan } from "./types";
+import type { Reference, WeekPlan } from "./types";
 
 export type BookCheck = { q: string; a: string };
 
@@ -36,6 +42,8 @@ export type WeekChapter = {
   revisionDay: string;
   /** Deep links into Mentor / Notes. */
   furtherStudy: Array<{ label: string; href: string; kind: "mentor" | "notes" | "syllabus" }>;
+  /** Page-cited shelf from local TA study books. */
+  furtherReading: BookPageCite[];
   resources: WeekPlan["resources"];
   tipsAndTricks: WeekPlan["tipsAndTricks"];
   references: WeekPlan["references"];
@@ -109,25 +117,34 @@ export function buildWeekChapter(week: WeekPlan): WeekChapter {
   const mentorLessons = relatedLessons(week);
   const notes = relatedNotes(week);
 
+  const furtherReading = furtherReadingForWeek(week.week, week.month);
+  const shelfPreview = furtherReading
+    .slice(0, 2)
+    .map((c) => formatBookCite(c))
+    .join("; ");
+
   const prologue = `# Chapter ${week.week} — ${week.title}
 
-This chapter is written like a technical art study book: read the sections, study the figures, work the example, then prove mastery with exercises and check questions.
+This chapter is written like a technical art study book — explain it clearly enough for a curious 15-year-old, then level up into production TA language (budgets, draw calls, pipelines, artist tools).
 
 **Learning outcome:** ${week.expectedOutcome}
 
-You should finish this chapter able to explain the ideas to a producer in plain language, demonstrate them in-engine, and defend cost/quality tradeoffs with a capture. Plan roughly **${week.estimatedHours} hours** across the week (~3h/day focus blocks).
+Finish able to explain ideas to a producer in plain language, demonstrate them in-engine, and defend cost/quality with a capture. Plan roughly **${week.estimatedHours} hours** (~3h/day focus blocks).
 
 ## Why this matters in production
 ${primers[0]?.reading.split("\n\n")[0] ?? ""}
 
-Defects around *${week.topics.slice(0, 3).join(", ")}* are classic ship risks. Treat the mini-project as your lab: evidence or it did not happen.`;
+Defects around *${week.topics.slice(0, 3).join(", ")}* are classic ship risks. Treat the mini-project as your lab: evidence or it didn’t happen.
+
+## Study shelf (cite book + page)
+Skim: ${shelfPreview || "see Further reading below"}. Prefer Holistic **3rd edition** when that book overlaps older Unity surveys.`;
 
   const syllabusDays = [
-    `Day 1 — Read sections & figures; skim Mentor lessons (${mentorLessons.map((l) => l.title).join(", ") || "related mentor path"}). Journal 5 vocabulary terms.`,
-    `Day 2 — Hands-on lab for primary topic “${week.topics[0]}”. Take before screenshots.`,
+    `Day 1 — Read sections & figures; skim Mentor lessons (${mentorLessons.map((l) => l.title).join(", ") || "related mentor path"}). Journal 5 vocabulary terms. Peek Further reading pages.`,
+    `Day 2 — Hands-on lab for primary topic “${week.topics[0]}”. Take before screenshots. “Try this in Unity…” note in journal.`,
     `Day 3 — Continue build toward: ${week.miniProject}. Capture Frame Debugger or relevant inspector evidence.`,
     `Day 4 — Polish, measure, write portfolio WIP note: ${week.portfolioPiece}`,
-    `Day 5 — Revision: ${week.revisionDay}. Answer interview prompts aloud. Create 5 flashcards from mistakes.`,
+    `Day 5 — Revision: ${week.revisionDay}. Answer interview prompts aloud. Create 5 flashcards from mistakes. Cite one book page you actually used.`,
   ];
 
   const sections = primers.map((p) => ({
@@ -160,9 +177,23 @@ Defects around *${week.topics.slice(0, 3).join(", ")}* are classic ship risks. T
     ...week.exercises,
     ...week.topics.slice(0, 2).map(
       (t) =>
-        `Textbook drill: explain ${t} with a diagram on paper, then recreate the idea in-engine and photograph the result.`,
+        `Textbook drill: explain ${t} like you’re teaching a 15-year-old, then recreate it in-engine and photograph the result.`,
     ),
+    ...(furtherReading[0]
+      ? [
+          `Shelf drill: open ${formatBookCite(furtherReading[0])} and write five flashcards in your own words (no long copy-paste).`,
+        ]
+      : []),
   ];
+
+  const bookRefs: Reference[] = furtherReading.map(bookCiteToReference);
+  const references = (() => {
+    const map = new Map<string, Reference>();
+    for (const ref of [...week.references, ...bookRefs]) {
+      map.set(ref.url ?? ref.title, ref);
+    }
+    return [...map.values()];
+  })();
 
   return {
     id: week.id,
@@ -181,9 +212,10 @@ Defects around *${week.topics.slice(0, 3).join(", ")}* are classic ship risks. T
     interviewQuestions: week.interviewQuestions,
     revisionDay: week.revisionDay,
     furtherStudy,
+    furtherReading,
     resources: week.resources,
     tipsAndTricks: week.tipsAndTricks,
-    references: week.references,
+    references,
     expectedOutcome: week.expectedOutcome,
   };
 }
@@ -216,11 +248,14 @@ ${s.checkQuestions.map((c) => `- **Q:** ${c.q}\n  - **A:** ${c.a}`).join("\n")}
   const ex = chapter.exercises.map((e) => `- ${e}`).join("\n");
   const interview = chapter.interviewQuestions.map((q) => `- ${q}`).join("\n");
   const further = chapter.furtherStudy.map((f) => `- [${f.label}](${f.href})`).join("\n");
+  const shelf = chapter.furtherReading
+    .map((c) => `- ${formatBookCite(c)} — ${c.note}`)
+    .join("\n");
   const tips = chapter.tipsAndTricks
     .map((t) => `- **${t.tip}** — ${t.why}`)
     .join("\n");
   const refs = chapter.references
-    .map((r) => `- ${r.url ? `[${r.title}](${r.url})` : r.title} (${r.type})`)
+    .map((r) => `- ${r.url ? `[${r.title}](${r.url})` : r.title}${r.author ? ` — ${r.author}` : ""} (${r.type})`)
     .join("\n");
   const resources = chapter.resources
     .map((r) => `- ${r.url ? `[${r.title}](${r.url})` : r.title} (${r.type})`)
@@ -250,6 +285,9 @@ ${interview}
 
 ## Further study
 ${further}
+
+## Further reading (book + pages)
+${shelf || "- (no shelf entries)"}
 
 ## Tips
 ${tips || "- Capture before/after evidence for every non-trivial change."}
