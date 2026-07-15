@@ -505,6 +505,50 @@ const EXTRA: FlashItem[] = [
     ),
     tags: ["post", "materials", "m4"],
   },
+  {
+    id: "fc-x-49",
+    deck: "Shaders",
+    front: "What is The Book of Shaders for?",
+    back: studyBack(
+      "A gentle, interactive fragment-shader course (GLSL) teaching uniforms, shaping, colors, shapes, patterns, and noise before engine includes overwhelm you.",
+      "Best pre-game for Shader Graph + HLSL interviews.",
+      { bookId: "bos", page: 0 },
+    ),
+    tags: ["book-of-shaders", "fundamentals", "m3"],
+  },
+  {
+    id: "fc-x-50",
+    deck: "Shaders",
+    front: "Book of Shaders — shaping functions teach?",
+    back: studyBack(
+      "How to bend 0–1 values into curves (smoothstep cousins) so edges, pulses, and ramps feel designed — not linear hacks.",
+      "Maps straight onto Graph Smoothstep / Remap nodes.",
+      { bookId: "bos", page: 5 },
+    ),
+    tags: ["book-of-shaders", "shader-graph", "m3"],
+  },
+  {
+    id: "fc-x-51",
+    deck: "Shaders",
+    front: "Book of Shaders noise chapter → game use?",
+    back: studyBack(
+      "Procedural breakup for dissolve, wind, camouflage, and cheap detail without giant unique textures.",
+      "Always pair with budgets — noise math still costs ALU.",
+      { bookId: "bos", page: 11 },
+    ),
+    tags: ["book-of-shaders", "noise", "m5"],
+  },
+  {
+    id: "fc-x-52",
+    deck: "Shaders",
+    front: "Uniforms in Book of Shaders ≈ Unity?",
+    back: studyBack(
+      "Live values the CPU sends each frame (time, resolution, mouse) — same idea as material properties / global shader floats.",
+      "If you can explain uniforms, Blackboard properties stop being mysterious.",
+      { bookId: "bos", page: 3 },
+    ),
+    tags: ["book-of-shaders", "uniforms", "m3"],
+  },
 ];
 
 /** Curated textbook cards + unique topic extras (no redundant drill pads). */

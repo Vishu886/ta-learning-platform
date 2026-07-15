@@ -527,6 +527,32 @@ export const tipsCatalog: (TipTrick & { id: string; topics: string[] })[] = [
       },
     ],
   },
+  {
+    id: "tip-book-of-shaders",
+    topics: ["shaders", "hlsl", "shader-graph", "glsl", "fragment", "noise", "fundamentals"],
+    tip: "Before hunting URP include stacks, spend evenings in The Book of Shaders — hello world → shaping → color → shapes → patterns → noise.",
+    why: "Fragment math becomes muscle memory; Graph/HLSL stop feeling like black boxes when interviews ask ‘explain a dissolve’.",
+    references: [
+      {
+        title: "The Book of Shaders — Home",
+        url: "https://thebookofshaders.com/",
+        type: "book",
+        author: "Patricio Gonzalez Vivo & Jen Lowe",
+      },
+      {
+        title: "The Book of Shaders — Algorithmic drawing (ch. 05)",
+        url: "https://thebookofshaders.com/05/",
+        type: "book",
+        author: "Patricio Gonzalez Vivo & Jen Lowe",
+      },
+      {
+        title: "The Book of Shaders — Noise (ch. 11)",
+        url: "https://thebookofshaders.com/11/",
+        type: "book",
+        author: "Patricio Gonzalez Vivo & Jen Lowe",
+      },
+    ],
+  },
 ];
 
 export const canonicalReferences: Reference[] = [
@@ -551,6 +577,12 @@ export const canonicalReferences: Reference[] = [
     url: "https://learnopengl.com/",
     author: "Joey de Vries",
     type: "article",
+  },
+  {
+    title: "The Book of Shaders",
+    url: "https://thebookofshaders.com/",
+    author: "Patricio Gonzalez Vivo & Jen Lowe",
+    type: "book",
   },
   {
     title: "GPU Gems (NVIDIA)",

@@ -410,12 +410,16 @@ Artists and TAs collaborate without writing full HLSL files — fast look-dev it
 
 **Why TAs care.** You productize subgraphs (fresnel, dissolve, wind) so artists stay inside guardrails.
 
-Holistic frames shaders as programs painting surface color and specular *(Holistic Game Development with Unity, 3rd ed., pp. 13–16)*.`,
+Holistic frames shaders as programs painting surface color and specular *(Holistic Game Development with Unity, 3rd ed., pp. 13–16)*.
+
+Before Graph feels like magic, practice fragment thinking in *The Book of Shaders* — hello world *(The Book of Shaders, ch. 02)*, uniforms *(The Book of Shaders, ch. 03)*, shaping *(The Book of Shaders, ch. 05)*. Live interactive chapters: https://thebookofshaders.com/`,
     intermediate: `Master **subgraphs** for reusable chunks. **Blackboard** properties become material sliders. **Keywords** toggle features — mind variant explosion.
 
 Targets: **URP Lit**, **HDRP StackLit**, **Unlit** for VFX. Use **half** precision on mobile where safe.
 
 Roda lists HLSL/GLSL beside Graph as TA shading paths *(Essential Programming for the Technical Artist, pp. 20–21)*.
+
+Book of Shaders **patterns** and **noise** chapters map almost 1:1 to Graph tiling/dissolve nodes *(The Book of Shaders, ch. 09–11)*.
 
 **Common mistakes:**
 - 200-node monolith nobody can debug.
@@ -444,19 +448,29 @@ Sometimes hand-written HLSL wins for tight SRP Batcher layouts or exotic passes 
     id: "kn-hlsl",
     folder: "Shaders",
     title: "HLSL",
-    beginner: `**HLSL** (High Level Shading Language) is the shading language used by Unity (with platform translation) and DirectX. You write vertex and fragment (pixel) functions that run on the GPU.`,
-    intermediate: `Structures for attributes/varyings, texture sampling, lighting includes (URP \`Lighting.hlsl\`), and multi_compile keywords. Understand clip space, NDC, and tangent space normals.`,
-    advanced: `UBOs/CBUFFERs layout, SRP Batcher compatibility, derivative instructions (ddx/ddy), wave intrinsics, and numerical stability. Write includes that Graph Custom Functions can call.`,
+    beginner: `**Visual analogy:** If Shader Graph is dragging LEGO bricks, **HLSL** is writing the brick mold. Unity (via DirectX / platform translation) runs your **vertex** (move points) and **fragment** (paint pixels) functions on the GPU.
+
+Teen path: treat *The Book of Shaders* as the GLSL playground that teaches the same ideas you will later type in HLSL — hello fragment *(The Book of Shaders, ch. 02)*, uniforms as live knobs *(The Book of Shaders, ch. 03)*, colors *(The Book of Shaders, ch. 06)*. Site: https://thebookofshaders.com/
+
+Roda names HLSL/GLSL as core TA languages beside Python and C# *(Essential Programming for the Technical Artist, pp. 20–21)*.`,
+    intermediate: `Structures for attributes/varyings, texture sampling, lighting includes (URP \`Lighting.hlsl\`), and multi_compile keywords. Understand clip space, NDC, and tangent space normals.
+
+Book of Shaders **matrices** and **patterns** chapters build UV-space intuition before Unity's TRANSFORM_TEX macros *(The Book of Shaders, ch. 08–09)*.`,
+    advanced: `UBOs/CBUFFERs layout, SRP Batcher compatibility, derivative instructions (ddx/ddy), wave intrinsics, and numerical stability. Write includes that Graph Custom Functions can call.
+
+Noise literacy from Book of Shaders cellular / FBM chapters makes dissolve, wind, and camouflage includes less mysterious *(The Book of Shaders, ch. 11–12)*.`,
     diagram: `appdata → vert → v2f → frag → SV_Target`,
     interviewQuestions: [
       "What does TRANSFORM_TEX do?",
       "Why can ddx/ddy break inside dynamic branches?",
+      "How would you teach fragment shaders using The Book of Shaders before handing someone URP includes?",
     ],
     examples: [
       "Dissolve by clipping noise in fragment with edge color lerp.",
       "Outline inverted hull in a separate LightMode pass.",
+      "Recreate a Book of Shaders shaping function as an HLSL include used by Shader Graph Custom Function.",
     ],
-    tags: ["hlsl", "shaders", "unity"],
+    tags: ["hlsl", "shaders", "unity", "book-of-shaders"],
   },
   {
     id: "kn-compute-shader",

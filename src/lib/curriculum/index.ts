@@ -39,4 +39,5 @@ export {
   furtherReadingForMonth,
   furtherReadingForWeek,
   syllabusBibliography,
+  bookChapterUrl,
 } from "./book-library";
