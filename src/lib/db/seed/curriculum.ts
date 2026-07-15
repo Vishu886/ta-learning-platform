@@ -9,6 +9,7 @@ import {
   weekChapterToMarkdown,
   buildWeekChapter,
   yearRoadmap,
+  topicQuizzes,
 } from "@/lib/curriculum";
 import { createEntity } from "../repository";
 import type {
@@ -37,8 +38,8 @@ import type {
 
 const due = () => new Date().toISOString();
 
-/** Bump when seed content gains new IDs so soft-fill runs for existing installs. */
-export const SEED_VERSION = 5;
+/** Bump when seed content gains new IDs or refreshes card/quiz bodies. */
+export const SEED_VERSION = 6;
 
 function slug(input: string): string {
   return input
@@ -575,14 +576,60 @@ export function buildSeedData() {
 
   const flashBank = buildFlashcardBank();
   const deckTitles = [...new Set(flashBank.map((c) => c.deck))];
-  const decks: Deck[] = deckTitles.map((title) =>
-    createEntity({
+  const DECK_META: Record<string, { description: string; tags: string[] }> = {
+    "Technical Artist": {
+      description: "Role, budgets, tools craft, portfolio & interview habits.",
+      tags: ["ta", "foundations"],
+    },
+    "Meshes & Texturing": {
+      description: "Normals, UVs, texel density, POT textures, LODs, atlases.",
+      tags: ["meshes", "texturing"],
+    },
+    Unity: {
+      description: "URP, import, batching, Addressables, Frame Debugger.",
+      tags: ["unity"],
+    },
+    Shaders: {
+      description: "PBR, Graph/HLSL, transparency, variants — teen-clear → TA depth.",
+      tags: ["shaders"],
+    },
+    "Lighting & Look-dev": {
+      description: "Forward/deferred, shadows, probes, look-dev timing.",
+      tags: ["lighting"],
+    },
+    VFX: {
+      description: "Overdraw, juice/feedback, particles, Niagara vocabulary.",
+      tags: ["vfx"],
+    },
+    Optimization: {
+      description: "Measure first — draws, memory, mobile, profiling tools.",
+      tags: ["optimization"],
+    },
+    "Tools & Pipelines": {
+      description: "Validation, naming, Python/C#, git, Houdini HDAs, builds.",
+      tags: ["pipeline", "tools"],
+    },
+    Unreal: {
+      description: "Nanite, Lumen, materials, Niagara, PCG, Insights.",
+      tags: ["unreal"],
+    },
+    "Design Literacy": {
+      description: "Systems, meaningful play, fairness — shelf-book literacy for TAs.",
+      tags: ["design"],
+    },
+  };
+  const decks: Deck[] = deckTitles.map((title) => {
+    const meta = DECK_META[title] ?? {
+      description: `Study-aid deck: ${title}`,
+      tags: [slug(title)],
+    };
+    return createEntity({
       id: `deck-${slug(title)}`,
       title,
-      description: `Spaced-repetition deck: ${title}`,
-      tags: [slug(title)],
-    }),
-  );
+      description: meta.description,
+      tags: meta.tags,
+    });
+  });
 
   const cards: Card[] = flashBank.map((card) =>
     createEntity({
@@ -604,9 +651,20 @@ export function buildSeedData() {
       id: `quiz-${lesson.id}`,
       title: `Quiz: ${lesson.title}`,
       description: `Mentor check for ${lesson.topicPath}`,
-      tags: [slug(lesson.topicPath.split("/")[0] ?? "ta")],
+      tags: [slug(lesson.topicPath.split("/")[0] ?? "ta"), "mentor"],
     }),
   );
+
+  for (const topic of topicQuizzes) {
+    quizzes.push(
+      createEntity({
+        id: topic.id,
+        title: topic.title,
+        description: topic.description,
+        tags: topic.tags,
+      }),
+    );
+  }
 
   const questions: Question[] = [];
   for (const lesson of mentorLessons) {
@@ -622,10 +680,29 @@ export function buildSeedData() {
           explanation: q.explain,
           imageUrl: null,
           codeLanguage: null,
-          tags: [slug(lesson.topicPath.split("/")[0] ?? "ta")],
+          tags: [slug(lesson.topicPath.split("/")[0] ?? "ta"), "mentor"],
         }),
       );
     });
+  }
+
+  for (const topic of topicQuizzes) {
+    for (const q of topic.questions) {
+      questions.push(
+        createEntity({
+          id: q.id,
+          quizId: topic.id,
+          type: "multiple_choice",
+          prompt: q.prompt,
+          options: q.options,
+          correctAnswer: q.answer,
+          explanation: q.explain,
+          imageUrl: null,
+          codeLanguage: null,
+          tags: q.tags,
+        }),
+      );
+    }
   }
 
   const interviewQuestions: InterviewQuestion[] = buildInterviewBank().map((item) =>

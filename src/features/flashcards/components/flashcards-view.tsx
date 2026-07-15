@@ -81,8 +81,9 @@ export function FlashcardsView() {
             Flashcards
           </h2>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            Hundreds of TA / Unity / Shader cards seeded locally. Review due cards
-            each day.
+            Textbook-style study aids across the 12-month plan — clear fronts,
+            friendly backs with “Why TAs care,” plus book+page citations where a
+            shelf idea applies. Spaced repetition, stored locally.
           </p>
         </header>
         <div className="grid gap-4 md:grid-cols-2">
@@ -127,9 +128,9 @@ export function FlashcardsView() {
           className="flex min-h-56 w-full flex-col justify-center rounded-2xl border bg-card p-6 text-left transition-colors hover:border-foreground/20"
         >
           <p className="mb-3 text-xs tracking-wide text-muted-foreground uppercase">
-            {flipped ? "Back" : "Front"}
+            {flipped ? "Answer" : "Prompt"}
           </p>
-          <p className="text-lg leading-relaxed">
+          <p className="whitespace-pre-line text-lg leading-relaxed">
             {flipped ? card.back : card.front}
           </p>
           <div className="mt-4 flex flex-wrap gap-1">

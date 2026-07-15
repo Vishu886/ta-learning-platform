@@ -1,5 +1,6 @@
 import type { LessonBlockInput } from "./types";
 import { enrichLesson } from "./enrich";
+import { mentorQuizOverrides } from "./mentor-quizzes";
 
 const lessonsRaw: LessonBlockInput[] = [
   {
@@ -1233,4 +1234,8 @@ Drill Unity/UE/TA/shader banks aloud. Prepare STAR stories. Whiteboard a pipelin
   }
 ];
 
-export const lessons = lessonsRaw.map(enrichLesson);
+export const lessons = lessonsRaw.map((raw) => {
+  const enriched = enrichLesson(raw);
+  const quiz = mentorQuizOverrides[raw.id];
+  return quiz ? { ...enriched, quiz } : enriched;
+});

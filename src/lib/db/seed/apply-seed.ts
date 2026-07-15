@@ -11,8 +11,9 @@ export async function isSeedApplied(): Promise<boolean> {
 
 /**
  * Insert missing seed IDs. When SEED_VERSION advances, also refresh
- * seed-owned curriculum text bodies (roadmap/lessons/notes/courses) so
- * installs pick up textbook content without a full wipe.
+ * seed-owned curriculum text (roadmap/lessons/notes/courses) plus
+ * flashcards, decks, quizzes, and questions so installs pick up
+ * textbook study aids without a full wipe.
  */
 export async function ensureSeedCompleteness(): Promise<void> {
   const db = getDb();
@@ -100,6 +101,29 @@ export async function ensureSeedCompleteness(): Promise<void> {
       updatedAt: new Date().toISOString(),
     }));
     await refreshById(db.courses, seed.courses, (existing, incoming) => ({
+      ...incoming,
+      createdAt: existing.createdAt,
+      deletedAt: existing.deletedAt,
+      updatedAt: new Date().toISOString(),
+    }));
+    await refreshById(db.decks, seed.decks, (existing, incoming) => ({
+      ...incoming,
+      createdAt: existing.createdAt,
+      deletedAt: existing.deletedAt,
+      updatedAt: new Date().toISOString(),
+    }));
+    await refreshById(db.cards, seed.cards, (existing, incoming) => ({
+      ...incoming,
+      bookmarked: existing.bookmarked,
+      interval: existing.interval,
+      easeFactor: existing.easeFactor,
+      repetitions: existing.repetitions,
+      dueDate: existing.dueDate,
+      createdAt: existing.createdAt,
+      deletedAt: existing.deletedAt,
+      updatedAt: new Date().toISOString(),
+    }));
+    await refreshById(db.quizzes, seed.quizzes, (existing, incoming) => ({
       ...incoming,
       createdAt: existing.createdAt,
       deletedAt: existing.deletedAt,

@@ -1,184 +1,350 @@
 import type { FlashItem } from "./types";
 import { flashcards as curatedFlashcards } from "./flashcards";
+import { studyBack } from "./flashcard-format";
 
-type Pair = { front: string; back: string; tags?: string[] };
-
-const TA_BANK: Pair[] = [
-  { front: "What does 'authorable' mean for TA tools?", back: "Artists can drive the system via parameters/UI without editing code or breaking budgets.", tags: ["tools"] },
-  { front: "Name three red flags in a submitted FBX.", back: "Wrong scale/axis, overlapping UV1, missing LODs, unique materials explosion, broken pivots.", tags: ["pipeline"] },
-  { front: "What is a shader permutation?", back: "A compiled variant from keywords/multi_compile that increases build time and memory if overused.", tags: ["shaders"] },
-  { front: "Why document parameters on materials?", back: "Artists need predictable sliders; undocumented knobs become production risk.", tags: ["docs"] },
-  { front: "Impostors vs LODs?", back: "LODs reduce mesh detail; impostors replace distant geometry with billboards/cards for extreme savings.", tags: ["optimization"] },
-  { front: "What is texel density?", back: "Pixels per world-unit on a surface; keep consistent across modular kits.", tags: ["texturing"] },
-  { front: "When does overdraw hurt most?", back: "Transparent/particle/UI layers writing many overlapping fragments, especially mobile fill-rate.", tags: ["perf"] },
-  { front: "What is a content validation gate?", back: "Automated check (naming, tris, formats) that fails CI/import before bad assets ship.", tags: ["pipeline"] },
-  { front: "Soft vs hard skill for TAs?", back: "Hard: shaders/pipelines/profiling. Soft: negotiation, demos, clear docs, saying no with data.", tags: ["career"] },
-  { front: "What is a vertical slice?", back: "A small end-to-end quality demonstration across disciplines proving the bar is shippable.", tags: ["production"] },
-];
-
-const UNITY_BANK: Pair[] = [
-  { front: "SRP Batcher requirement tip?", back: "Compatible shader CBUFFER layout and shared materials; check Frame Debugger eligibility.", tags: ["batching"] },
-  { front: "Material vs MaterialPropertyBlock?", back: "Avoid .material (unique instance); use MPB for per-renderer params without breaking batching.", tags: ["materials"] },
-  { front: "What does Read/Write Enabled cost?", back: "Keeps mesh/texture CPU-readable copy → memory; disable unless runtime access needed.", tags: ["memory"] },
-  { front: "Static vs GPU instancing?", back: "Static batching merges meshes at bake; GPU instancing draws same mesh/material many times.", tags: ["batching"] },
-  { front: "URP Renderer Feature use case?", back: "Inject custom passes (outlines, fullscreen FX) without forking URP packages.", tags: ["urp"] },
-  { front: "Addressables main win?", back: "Remote/local content loading with labels/groups without baking everything into player streaming assets.", tags: ["pipeline"] },
-  { front: "Prefab Variant purpose?", back: "Inherit base prefab; override specifics for kit variants without full duplicates.", tags: ["prefabs"] },
-  { front: "ScriptableObject for TA?", back: "Data-driven configs (budgets, catalogs, VFX profiles) editable as assets.", tags: ["tools"] },
-  { front: "Frame Debugger shows?", back: "Each draw call/pass sequence — find overdraw, state changes, and unexpected sets.", tags: ["profiling"] },
-  { front: "AssetPostprocessor for?", back: "Enforce import rules (scale, normals, compression) automatically on asset drop.", tags: ["editor"] },
-];
-
-const SHADER_BANK: Pair[] = [
-  { front: "Albedo vs Diffuse confusion?", back: "Albedo is lighting-free surface color; diffuse lighting is calculated using albedo + lights.", tags: ["pbr"] },
-  { front: "Metallic workflow base idea?", back: "Metals: albedo → specular tint, dielectric: albedo → diffuse; roughness controls highlight size.", tags: ["pbr"] },
-  { front: "Why normalize normals?", back: "Interpolated normals can denormalize; normalize before lighting for correct N·L.", tags: ["math"] },
-  { front: "Fresnel intuition?", back: "Surfaces reflect more at grazing angles; used for rim/edge reflections.", tags: ["lighting"] },
-  { front: "Shader Graph vs HLSL tradeoff?", back: "Graph: artist speed/subgraphs. HLSL: loops, custom lighting, precise control/perf.", tags: ["workflow"] },
-  { front: "What is a subgraph?", back: "Reusable node group packaged for material graphs (rim, dissolve edge, UV tools).", tags: ["shader-graph"] },
-  { front: "SampleTexture2D vs Sample Texture 2D LOD?", back: "LOD variants force mip level — useful for effects and avoiding derivatives in some cases.", tags: ["sampling"] },
-  { front: "Alpha clip vs transparent?", back: "Clip discards fragments (no soft blend cost similarly); transparent sorts/blends and costs fill.", tags: ["transparency"] },
-  { front: "Vertex color TA uses?", back: "Mask blend between texture layers, wind intensity, vertex paint control for artists.", tags: ["meshes"] },
-  { front: "Compute shader typical TA use?", back: "GPU simulation/culling/particle updates or texture processing beyond fragment shading.", tags: ["compute"] },
-];
-
-const UNREAL_BANK: Pair[] = [
-  { front: "Material Instance Const vs Dynamic?", back: "MIC: shared cooked params. MID: runtime-created instance for gameplay-driven changes.", tags: ["materials"] },
-  { front: "Niagara Emitter vs System?", back: "Emitter is a module stack behavior; System groups emitters into a playable FX asset.", tags: ["niagara"] },
-  { front: "Nanite primary benefit?", back: "Virtualized micropoly geometry reducing LODs for dense rigid meshes (watch translucent/skinned limits).", tags: ["nanite"] },
-  { front: "Lumen role?", back: "Dynamic GI/reflections solution in UE5; budget and content constraints matter for shipping.", tags: ["lighting"] },
-  { front: "PCG graph purpose?", back: "Procedural Content Generation Framework for scatter/rules-driven level/content assembly.", tags: ["pcg"] },
-];
-
-const OPT_BANK: Pair[] = [
-  { front: "CPU vs GPU bound check?", back: "If GPU idle waiting on CPU submissions → CPU bound; if GPU busy and CPU waits → GPU bound.", tags: ["profiling"] },
-  { front: "Draw call reduction levers?", back: "Batching, instancing, atlasing, fewer materials, SRP Batcher/Instanced Indirect.", tags: ["drawcalls"] },
-  { front: "Texture memory tips?", back: "ASTC/BC compression, mipmaps, max size caps, channel packing (ORM).", tags: ["memory"] },
-  { front: "Shadow cost drivers?", back: "Cascade count/resolution, shadowed lights count, caster complexity, update frequency.", tags: ["lighting"] },
-  { front: "Transparent sorting failure?", back: "Overlapping tris sort poorly → pops; use clip, dither, or reduce layered transparency.", tags: ["transparency"] },
-];
-
-const TOPIC_EXPANSIONS: { deck: string; topic: string; facts: Pair[] }[] = [
+/** Extra topic drills — unique cards only (no “drill N” padding). */
+const EXTRA: FlashItem[] = [
   {
-    deck: "Technical Artist",
-    topic: "pipeline",
-    facts: [
-      { front: "DCC → engine handoff checklist item?", back: "Scale, axis, naming, UV sets, collision, LODs, materials, and documentation.", tags: ["pipeline"] },
-      { front: "Why budgets beat vibes?", back: "Platform targets need metrics: ms, MB, batches — vibes do not ship consoles.", tags: ["budgets"] },
-      { front: "Tooling ROI heuristic?", back: "If a task is done weekly by >2 artists and takes >15m, automate or template it.", tags: ["tools"] },
-      { front: "What is look-dev?", back: "Finding the visual language under lighting/materials before production content locks.", tags: ["lookdev"] },
-      { front: "HDA for games means?", back: "Houdini Digital Asset packaged for repeatable procedural content export.", tags: ["houdini"] },
-    ],
+    id: "fc-x-01",
+    deck: "Meshes & Texturing",
+    front: "Polygons — what do TAs track?",
+    back: studyBack(
+      "Triangle/vertex counts, silhouette, LODs, and whether the mesh earns its cost at screen size.",
+      "Budgets are about readable silhouettes, not raw polyflexing.",
+      { bookId: "hgd3", page: 91, pageEnd: 94 },
+    ),
+    tags: ["meshes", "budgets", "m2"],
   },
   {
+    id: "fc-x-02",
+    deck: "Meshes & Texturing",
+    front: "Specular vs roughness — teen version?",
+    back: studyBack(
+      "Specular/metal tells how mirror-like; roughness tells how blurry that reflection is.",
+      "PBR maps need correct channel intent or materials look wet/plastic wrongly.",
+      { bookId: "hgd3", page: 13, pageEnd: 16 },
+    ),
+    tags: ["pbr", "m3"],
+  },
+  {
+    id: "fc-x-03",
     deck: "Unity",
-    topic: "urp",
-    facts: [
-      { front: "URP Lit vs Unlit choice?", back: "Unlit for stylized/VFX/UI-like meshes; Lit when lighting response needed.", tags: ["urp"] },
-      { front: "Quality Settings role?", back: "Per-platform toggles for shadows, MSAA, LOD bias, and pipeline assets.", tags: ["platforms"] },
-      { front: "Volume framework for?", back: "Post FX and environment overrides (bloom, color grading, fog) by camera priority.", tags: ["post"] },
-      { front: "Shader Graph target note?", back: "Pick URP target; Built-in vs URP graphs are not freely interchangeable.", tags: ["shader-graph"] },
-      { front: "GPU Resident Drawer concept?", back: "Modern Unity path reducing CPU draw submission for many instances (version-dependent).", tags: ["batching"] },
-    ],
+    front: "Quality Settings role?",
+    back: studyBack(
+      "Per-platform toggles for shadows, MSAA, LOD bias, and which pipeline assets run.",
+      "Ship different SKUs without forking the whole project.",
+    ),
+    tags: ["platforms", "m2"],
   },
   {
+    id: "fc-x-04",
+    deck: "Unity",
+    front: "OnPreprocessTexture common TA use?",
+    back: studyBack(
+      "Auto-apply max size, compression, sRGB flags, and naming-derived import rules on drop.",
+      "Consistency without relying on every artist remembering settings.",
+    ),
+    tags: ["pipeline", "m8"],
+  },
+  {
+    id: "fc-x-05",
+    deck: "Unity",
+    front: "Camera stacking purpose (URP)?",
+    back: studyBack(
+      "Render multiple cameras into one output — e.g. FPS weapon at different FOV/clear flags.",
+      "Gameplay presentation trick that still costs fill/passes.",
+    ),
+    tags: ["urp", "camera", "m4"],
+  },
+  {
+    id: "fc-x-06",
     deck: "Shaders",
-    topic: "hlsl",
-    facts: [
-      { front: "saturate() does?", back: "Clamps to 0..1 — common for lighting terms and masks.", tags: ["hlsl"] },
-      { front: "lerp(a,b,t) ?", back: "Linear interpolate: a + (b-a)*t (saturate t as needed).", tags: ["hlsl"] },
-      { front: "ddot vs mul note?", back: "dot for vectors; mul for matrix-vector — order matters for row/column conventions.", tags: ["math"] },
-      { front: "TEXCOORD semantic?", back: "Interpolators carrying UVs or packed data between VS and PS.", tags: ["hlsl"] },
-      { front: "SV_POSITION meaning?", back: "Clip-space position output from vertex stage consumed by rasterizer.", tags: ["pipeline"] },
-    ],
+    front: "ddx/ddy derivatives used for?",
+    back: studyBack(
+      "Screen-space rate of change — mip selection, screen-door effects, AA tricks. Unreliable inside divergent dynamic branches.",
+      "Advanced Graph/HLSL problems often hide here.",
+    ),
+    tags: ["hlsl", "advanced", "m4"],
   },
   {
-    deck: "Unreal",
-    topic: "ta",
-    facts: [
-      { front: "Material Domain Surface?", back: "Standard world materials; compare to PostProcess/UI/Deferred Decal domains.", tags: ["materials"] },
-      { front: "Shading Model Default Lit?", back: "Standard PBR; Unlit/Subsurface/ClearCoat for special looks with different costs.", tags: ["materials"] },
-      { front: "Niagara Attribute vs Parameter?", back: "Attributes per particle; parameters system-level inputs artists/gameplay set.", tags: ["niagara"] },
-      { front: "World Position Offset cost?", back: "Deforms vertices on GPU each frame — budget carefully vs Nanite constraints.", tags: ["materials"] },
-      { front: "Blueprint vs C++ for TA tools?", back: "Blueprint for iteration; C++ for hot paths/editor utilities at scale.", tags: ["tools"] },
-    ],
+    id: "fc-x-07",
+    deck: "Shaders",
+    front: "Custom Function node purpose?",
+    back: studyBack(
+      "Shader Graph escape hatch that calls HLSL from an include for math Graph cannot express cleanly.",
+      "Keep libraries small and documented for the team.",
+    ),
+    tags: ["shader-graph", "m3"],
   },
   {
+    id: "fc-x-08",
+    deck: "Lighting & Look-dev",
+    front: "Overlapping lights cost?",
+    back: studyBack(
+      "Multiple realtime lights affecting the same pixels stack GPU work (especially forward).",
+      "Lighting artists and TAs share a budget sheet for a reason.",
+    ),
+    tags: ["lighting", "m4"],
+  },
+  {
+    id: "fc-x-09",
+    deck: "VFX",
+    front: "Particle LOD / max counts?",
+    back: studyBack(
+      "Cap particle counts and layers per quality tier so FX scale from mobile to PC.",
+      "Without caps, one hero explosion tanks lower SKUs.",
+    ),
+    tags: ["vfx", "platforms", "m5"],
+  },
+  {
+    id: "fc-x-10",
+    deck: "VFX",
+    front: "Atlas sheets for particles?",
+    back: studyBack(
+      "Flipbook/atlas textures let many particle looks share one material and reduce draw cost.",
+      "Same batching idea as environment atlases.",
+      { bookId: "hgd3", page: 153, pageEnd: 157 },
+    ),
+    tags: ["vfx", "batching", "m5"],
+  },
+  {
+    id: "fc-x-11",
     deck: "Optimization",
-    topic: "mobile",
-    facts: [
-      { front: "TBDR mobile tip?", back: "Avoid large G-buffers and frequent resolves; bandwidth kills tilers.", tags: ["mobile"] },
-      { front: "ASTC why?", back: "Flexible block compression common on mobile GPUs for texture memory.", tags: ["textures"] },
-      { front: "Overdraw debug view?", back: "Heatmap of fragment count; attack transparent/particle layering first.", tags: ["profiling"] },
-      { front: "LOD Bias effect?", back: "Shifts when LODs switch — useful per platform quality tiers.", tags: ["lod"] },
-      { front: "Occlusion culling goal?", back: "Skip drawing objects hidden behind others to save GPU/CPU.", tags: ["culling"] },
-    ],
+    front: "Draw call vs triangle bottleneck?",
+    back: studyBack(
+      "Many tiny meshes → often CPU/draw bound. Few huge meshes → GPU vertex/pixel bound. Profiles decide.",
+      "Merging everything is not always the answer.",
+    ),
+    tags: ["cpu", "gpu", "m6"],
+  },
+  {
+    id: "fc-x-12",
+    deck: "Optimization",
+    front: "LOD Bias effect?",
+    back: studyBack(
+      "Shifts when LODs switch — useful to tighten quality per platform tier.",
+      "A soft slider studios use for last-mile budgets.",
+      { bookId: "hgd3", page: 138, pageEnd: 146 },
+    ),
+    tags: ["lod", "platforms", "m6"],
+  },
+  {
+    id: "fc-x-13",
+    deck: "Tools & Pipelines",
+    front: "Python for DCC — what for?",
+    back: studyBack(
+      "Batch rename, export, validate meshes, generate reports — glue between Blender/Maya/Houdini and the engine.",
+      "TA programming often starts as helpful automation.",
+      { bookId: "epta", page: 18, pageEnd: 23 },
+    ),
+    tags: ["python", "m7"],
+  },
+  {
+    id: "fc-x-14",
+    deck: "Tools & Pipelines",
+    front: "C# editor menu — typical TA tool?",
+    back: studyBack(
+      "Select materials missing instancing, bake naming reports, flip import flags, open Frame Debugger workflows.",
+      "Make the right action one click away.",
+      { bookId: "epta", page: 20, pageEnd: 21 },
+    ),
+    tags: ["csharp", "editor", "m7"],
+  },
+  {
+    id: "fc-x-15",
+    deck: "Tools & Pipelines",
+    front: "What should a good HDA expose?",
+    back: studyBack(
+      "A small set of artist-safe params, sensible defaults, clear errors, LOD/export options, stable outputs for the engine.",
+      "Authorability + predictable data contracts.",
+    ),
+    tags: ["houdini", "m9"],
+  },
+  {
+    id: "fc-x-16",
+    deck: "Tools & Pipelines",
+    front: "PDG / procedural graph mindset?",
+    back: studyBack(
+      "Chain cookable steps (generate → validate → export) so content rebuilds are repeatable.",
+      "Farm-friendly pipelines beat remaking props by hand.",
+    ),
+    tags: ["houdini", "procedural", "m9"],
+  },
+  {
+    id: "fc-x-17",
+    deck: "Unreal",
+    front: "Material Domain / Blend Mode importance?",
+    back: studyBack(
+      "Controls shading path and transparency behavior — wrong settings break sorting, lighting, or cost assumptions.",
+      "Masters need intentional domain/blend defaults.",
+    ),
+    tags: ["materials", "m10"],
+  },
+  {
+    id: "fc-x-18",
+    deck: "Unreal",
+    front: "World Position Offset cost?",
+    back: studyBack(
+      "Deforms vertices on GPU each frame — budget carefully and watch Nanite constraints.",
+      "Wind and portals feel free until frame time says otherwise.",
+    ),
+    tags: ["materials", "m10"],
+  },
+  {
+    id: "fc-x-19",
+    deck: "Unreal",
+    front: "Data Layer use?",
+    back: studyBack(
+      "World Partition feature to toggle/load logical actor layers (night set dressing, quest props).",
+      "Streaming + content variants without duplicating whole maps.",
+    ),
+    tags: ["world", "m10"],
+  },
+  {
+    id: "fc-x-20",
+    deck: "Unreal",
+    front: "Virtual Shadow Maps (VSM)?",
+    back: studyBack(
+      "UE5 shadow approach using virtualized pages — different cost profile than classic cascades.",
+      "Know the shipping platform’s path before promising look.",
+    ),
+    tags: ["shadows", "m10"],
+  },
+  {
+    id: "fc-x-21",
+    deck: "Design Literacy",
+    front: "Action → outcome must be discernable?",
+    back: studyBack(
+      "Players need to perceive what happened after they act — part of meaningful play.",
+      "Hit flashes, camera punches, and clearer shaders serve literacy, not garnish.",
+      { bookId: "rop", page: 33, pageEnd: 39 },
+    ),
+    tags: ["design", "m4"],
+  },
+  {
+    id: "fc-x-22",
+    deck: "Design Literacy",
+    front: "Integrated outcomes mean?",
+    back: studyBack(
+      "Results of play should matter to the larger game system, not feel random side noise.",
+      "Prototype toys and VFX should reinforce the real mechanic.",
+      { bookId: "rop", page: 33, pageEnd: 39 },
+    ),
+    tags: ["design", "m4"],
+  },
+  {
+    id: "fc-x-23",
+    deck: "Technical Artist",
+    front: "Profiler captures beat opinions — example?",
+    back: studyBack(
+      "Show Frame Debugger/RenderDoc before/after when arguing to cut shadow casters or merge materials.",
+      "Soft skill: negotiate with evidence.",
+      { bookId: "epta", page: 5, pageEnd: 14 },
+    ),
+    tags: ["career", "profiling", "m12"],
+  },
+  {
+    id: "fc-x-24",
+    deck: "Technical Artist",
+    front: "Interview: production-ready asset means?",
+    back: studyBack(
+      "Correct scale/pivots, LODs, naming, materials/instances, budgets met, documented caveats, imports cleanly.",
+      "Pretty alone is not production-ready.",
+    ),
+    tags: ["interview", "m12"],
+  },
+  {
+    id: "fc-x-25",
+    deck: "Lighting & Look-dev",
+    front: "Fog / distance tricks for budget?",
+    back: studyBack(
+      "Fog, fade, and bias tricks hide far detail so LODs and low res textures hurt less.",
+      "Classic holistic optimization for game space.",
+      { bookId: "hgd3", page: 138, pageEnd: 146 },
+    ),
+    tags: ["optimization", "lighting", "m6"],
+  },
+  {
+    id: "fc-x-26",
+    deck: "Meshes & Texturing",
+    front: "Modular kitbashing — TA role?",
+    back: studyBack(
+      "Define trim sheets, texel density, naming, and collision rules so modular pieces assemble cleanly.",
+      "Environment speed is a pipeline, not only modeling skill.",
+      { bookId: "hgd3", page: 62, pageEnd: 68 },
+    ),
+    tags: ["pipeline", "environments", "m2"],
+  },
+  {
+    id: "fc-x-27",
+    deck: "Shaders",
+    front: "Shaders as surface programs?",
+    back: studyBack(
+      "A shader decides how a surface responds to light using textures like color, UV, specular/roughness.",
+      "Teen-clear bridge: textures feed programs, programs paint pixels.",
+      { bookId: "hgd3", page: 13, pageEnd: 16 },
+    ),
+    tags: ["fundamentals", "m3"],
+  },
+  {
+    id: "fc-x-28",
+    deck: "Tools & Pipelines",
+    front: "Scripting primer mindset for Unity TAs?",
+    back: studyBack(
+      "Logic, functions, and variables let tools react — not only play game code.",
+      "Enough scripting literacy to glue editor workflows.",
+      { bookId: "hgd3", page: 27, pageEnd: 46 },
+    ),
+    tags: ["csharp", "foundations", "m3"],
+  },
+  {
+    id: "fc-x-29",
+    deck: "VFX",
+    front: "Pipeline / look-dev / VFX discipline?",
+    back: studyBack(
+      "VFX lives inside the same production constraints as meshes — naming, budgets, authorable params, capture proof.",
+      "Spectacle without discipline becomes a ship blocker.",
+      { bookId: "epta", page: 7, pageEnd: 13 },
+    ),
+    tags: ["vfx", "production", "m5"],
+  },
+  {
+    id: "fc-x-30",
+    deck: "Optimization",
+    front: "Billboards for game-space optimization?",
+    back: studyBack(
+      "Camera-facing cards replace distant complex props/trees at extreme range.",
+      "Pair with LODs for graduated cost.",
+      { bookId: "hgd3", page: 137, pageEnd: 146 },
+    ),
+    tags: ["lod", "m5"],
+  },
+  {
+    id: "fc-x-31",
+    deck: "Unity",
+    front: "GPU Resident Drawer (concept)?",
+    back: studyBack(
+      "Modern Unity path reducing CPU draw submission for many instances (version-dependent features).",
+      "Know it exists; verify against your Unity version docs.",
+    ),
+    tags: ["batching", "m6"],
+  },
+  {
+    id: "fc-x-32",
+    deck: "Technical Artist",
+    front: "Best early portfolio signal?",
+    back: studyBack(
+      "A short vertical slice with documented pipeline choices and before/after captures.",
+      "Beats a folder of unconnected experiments.",
+    ),
+    tags: ["portfolio", "m11"],
   },
 ];
 
-function expandBank(deck: string, prefix: string, bank: Pair[], target: number): FlashItem[] {
-  const out: FlashItem[] = [];
-  let i = 0;
-  while (out.length < target) {
-    const base = bank[i % bank.length]!;
-    const round = Math.floor(i / bank.length);
-    const id = `fc-gen-${prefix}-${String(i + 1).padStart(3, "0")}`;
-    const front =
-      round === 0
-        ? base.front
-        : `${base.front} (drill ${round + 1})`;
-    const back =
-      round === 0
-        ? base.back
-        : `${base.back} Remember production impact and how you would measure it.`;
-    out.push({
-      id,
-      deck,
-      front,
-      back,
-      tags: [...(base.tags ?? []), "generated", prefix],
-    });
-    i += 1;
-  }
-  return out;
-}
-
-function expandTopics(): FlashItem[] {
-  const items: FlashItem[] = [];
-  let n = 0;
-  for (const block of TOPIC_EXPANSIONS) {
-    for (let round = 0; round < 8; round++) {
-      for (const fact of block.facts) {
-        n += 1;
-        items.push({
-          id: `fc-exp-${block.topic}-${String(n).padStart(3, "0")}`,
-          deck: block.deck,
-          front: round === 0 ? fact.front : `${fact.front} — scenario ${round + 1}`,
-          back:
-            round === 0
-              ? fact.back
-              : `${fact.back} Apply it to a shipping constraint and note a profiler check.`,
-          tags: [...(fact.tags ?? []), block.topic, "generated"],
-        });
-      }
-    }
-  }
-  return items;
-}
-
-/** Curated cards + generated banks → hundreds across TA/Unity/Shaders (+ Unreal/Opt). */
+/** Curated textbook cards + unique topic extras (no redundant drill pads). */
 export function buildFlashcardBank(): FlashItem[] {
-  const generated = [
-    ...expandBank("Technical Artist", "ta", TA_BANK, 120),
-    ...expandBank("Unity", "unity", UNITY_BANK, 120),
-    ...expandBank("Shaders", "shaders", SHADER_BANK, 120),
-    ...expandBank("Unreal", "unreal", UNREAL_BANK, 40),
-    ...expandBank("Optimization", "opt", OPT_BANK, 50),
-    ...expandTopics(),
-  ];
-
   const byId = new Map<string, FlashItem>();
-  for (const card of [...curatedFlashcards, ...generated]) {
+  for (const card of [...curatedFlashcards, ...EXTRA]) {
     byId.set(card.id, card);
   }
   return [...byId.values()];

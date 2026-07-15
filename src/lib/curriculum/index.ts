@@ -23,6 +23,9 @@ export { tipsCatalog, canonicalReferences, tipsForTopics, refsForTopics } from "
 export { journalTemplate, type JournalField, type JournalEntryValues } from "./journal-template";
 export { enrichLesson, enrichWeek, enrichNote, enrichProject } from "./enrich";
 export { buildFlashcardBank } from "./flashcard-bank";
+export { studyBack } from "./flashcard-format";
+export { mentorQuizOverrides } from "./mentor-quizzes";
+export { topicQuizzes } from "./topic-quizzes";
 export { buildInterviewBank } from "./interview-expand";
 export { curriculumFigures, figuresForTopics, figureForNoteId } from "./diagrams";
 export { buildWeekChapter, weekChapterToMarkdown, buildAllWeekChapters } from "./reading-materials";

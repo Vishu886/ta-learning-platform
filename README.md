@@ -12,9 +12,9 @@ On first load (and via Settings → restore seed), IndexedDB receives:
 - **Mentor courses + lessons** for every curriculum pillar (Fundamentals → Interview Prep) with Explanation / Analogy / Game example / Mini project / Homework / Quiz / Interview / Mistakes / Tips
 - **Build 20 Projects** guided course + matching Challenges
 - **Knowledge base notes** (Beginner → Advanced) plus Learning Journal template
-- **Quiz banks** per lesson + pillar reviews
+- **Quiz banks** per mentor lesson + month-aligned topic quizzes with explanations
 - **Interview banks** (Unity / Unreal / TA / Shader / Coding / HR / Behavioral + expansions)
-- **Flashcard decks** (hundreds across Technical Artist, Unity, Shaders, Unreal, Optimization)
+- **Flashcard decks** (textbook-style study aids with Why-TAs-care backs + book+page citations)
 - Goals, daily mentor tasks, and milestone achievements
 
 ## Personal Mentor

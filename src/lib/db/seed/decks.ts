@@ -5,24 +5,44 @@ import { dueNow, slugify } from "./helpers";
 
 const DECK_META: Record<string, { description: string; tags: string[] }> = {
   "Technical Artist": {
-    description: "Role, pipelines, budgets, tooling, and production craft.",
-    tags: ["ta", "career"],
+    description: "Role, budgets, tools craft, portfolio & interview habits.",
+    tags: ["ta", "foundations"],
+  },
+  "Meshes & Texturing": {
+    description: "Normals, UVs, texel density, POT textures, LODs, atlases.",
+    tags: ["meshes", "texturing"],
   },
   Unity: {
-    description: "URP/HDRP, batching, Prefabs, Addressables, Frame Debugger.",
+    description: "URP, import, batching, Addressables, Frame Debugger.",
     tags: ["unity"],
   },
   Shaders: {
-    description: "PBR, Shader Graph, HLSL vocabulary for daily look-dev.",
+    description: "PBR, Graph/HLSL, transparency, variants — teen-clear → TA depth.",
     tags: ["shaders"],
   },
-  Unreal: {
-    description: "Materials, Niagara, Nanite, PCG interview/ops cards.",
-    tags: ["unreal"],
+  "Lighting & Look-dev": {
+    description: "Forward/deferred, shadows, probes, look-dev timing.",
+    tags: ["lighting"],
+  },
+  VFX: {
+    description: "Overdraw, juice/feedback, particles, Niagara vocabulary.",
+    tags: ["vfx"],
   },
   Optimization: {
-    description: "Draw calls, memory, shadows, mobile tilers, profiling habits.",
+    description: "Measure first — draws, memory, mobile, profiling tools.",
     tags: ["optimization"],
+  },
+  "Tools & Pipelines": {
+    description: "Validation, naming, Python/C#, git, Houdini HDAs, builds.",
+    tags: ["pipeline", "tools"],
+  },
+  Unreal: {
+    description: "Nanite, Lumen, materials, Niagara, PCG, Insights.",
+    tags: ["unreal"],
+  },
+  "Design Literacy": {
+    description: "Systems, meaningful play, fairness — shelf-book literacy for TAs.",
+    tags: ["design"],
   },
 };
 

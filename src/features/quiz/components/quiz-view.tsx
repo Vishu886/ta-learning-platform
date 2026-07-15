@@ -110,7 +110,7 @@ function QuizRunner({
                 ))}
               </div>
               {submitted ? (
-                <p className="text-xs text-muted-foreground">
+                <p className="whitespace-pre-line text-xs leading-relaxed text-muted-foreground">
                   {correct ? "Correct. " : "Review: "}
                   {question.explanation}
                 </p>
@@ -198,19 +198,41 @@ export function QuizView() {
         </p>
         <h2 className="font-display text-4xl tracking-tight md:text-5xl">Quizzes</h2>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Lesson checks and pillar reviews. Attempts are stored locally with weak
-          tags for Mentor.
+          Mentor lesson checks plus month-aligned topic quizzes — real multiple
+          choice with explanations. Attempts stay local; weak tags feed Mentor.
         </p>
       </header>
       <div className="grid gap-4 md:grid-cols-2">
-        {data.quizzes.map((quiz) => {
+        {[...data.quizzes]
+          .sort((a, b) => {
+            const aMonth = a.tags.some((t) => t.startsWith("month-")) ? 0 : 1;
+            const bMonth = b.tags.some((t) => t.startsWith("month-")) ? 0 : 1;
+            if (aMonth !== bMonth) return aMonth - bMonth;
+            return a.title.localeCompare(b.title);
+          })
+          .map((quiz) => {
           const count = data.questions.filter((q) => q.quizId === quiz.id).length;
+          const isMonth = quiz.tags.some((t) => t.startsWith("month-"));
           return (
             <Link
               key={quiz.id}
               href={`/quiz/?id=${quiz.id}`}
               className="space-y-2 rounded-2xl border bg-card p-5 transition-colors hover:border-foreground/20"
             >
+              <div className="flex flex-wrap gap-1">
+                {isMonth ? (
+                  <Badge variant="secondary">12-month plan</Badge>
+                ) : (
+                  <Badge variant="outline">Mentor</Badge>
+                )}
+                {quiz.tags
+                  .filter((t) => t === "beginner" || t === "intermediate" || t === "advanced")
+                  .map((t) => (
+                    <Badge key={t} variant="outline">
+                      {t}
+                    </Badge>
+                  ))}
+              </div>
               <h3 className="font-display text-2xl tracking-tight">{quiz.title}</h3>
               <p className="text-sm text-muted-foreground">{quiz.description}</p>
               <p className="text-xs text-muted-foreground">{count} questions</p>
